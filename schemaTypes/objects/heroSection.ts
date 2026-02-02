@@ -28,6 +28,7 @@ export const heroSection = defineType({
           name: 'alt',
           type: 'string',
           title: 'Alternative Text',
+          validation: (Rule) => Rule.required().error('Alt text is required for accessibility'),
         }),
       ],
     }),
@@ -40,6 +41,7 @@ export const heroSection = defineType({
           name: 'text',
           title: 'Button Text',
           type: 'string',
+          validation: (Rule) => Rule.required().error('Button text is required'),
         }),
         defineField({
           name: 'linkType',
@@ -60,14 +62,30 @@ export const heroSection = defineType({
           type: 'reference',
           to: [{type: 'page'}, {type: 'artist'}, {type: 'artwork'}],
           hidden: ({parent}) => parent?.linkType !== 'internal',
+          validation: (Rule) =>
+            Rule.custom((value, context) => {
+              const parent = context.parent as any
+              if (parent?.linkType === 'internal' && !value) {
+                return 'Internal link is required'
+              }
+              return true
+            }),
         }),
         defineField({
           name: 'externalUrl',
           title: 'External URL',
           type: 'url',
           validation: (Rule) =>
-            Rule.uri({
-              scheme: ['http', 'https', 'mailto', 'tel'],
+            Rule.custom((value, context) => {
+              const parent = context.parent as any
+              if (parent?.linkType === 'external') {
+                if (!value) return 'External URL is required'
+                // Validate URL format
+                if (!/^(http|https|mailto|tel):/.test(value)) {
+                  return 'Must be a valid URL starting with http://, https://, mailto:, or tel:'
+                }
+              }
+              return true
             }),
           hidden: ({parent}) => parent?.linkType !== 'external',
         }),

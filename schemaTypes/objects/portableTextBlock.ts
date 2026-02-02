@@ -30,23 +30,23 @@ export const portableTextBlock = defineType({
           {
             name: 'link',
             type: 'object',
-            title: 'Link',
+            title: 'External Link',
             fields: [
-              {
+              defineField({
                 name: 'href',
                 type: 'url',
                 title: 'URL',
                 validation: (Rule) =>
                   Rule.uri({
                     scheme: ['http', 'https', 'mailto', 'tel'],
-                  }),
-              },
-              {
+                  }).required(),
+              }),
+              defineField({
                 name: 'blank',
                 type: 'boolean',
                 title: 'Open in new tab',
                 initialValue: false,
-              },
+              }),
             ],
           },
           {
@@ -54,12 +54,13 @@ export const portableTextBlock = defineType({
             type: 'object',
             title: 'Internal Link',
             fields: [
-              {
+              defineField({
                 name: 'reference',
                 type: 'reference',
                 title: 'Reference',
                 to: [{type: 'page'}, {type: 'article'}, {type: 'artist'}, {type: 'artwork'}],
-              },
+                validation: (Rule) => Rule.required(),
+              }),
             ],
           },
         ],

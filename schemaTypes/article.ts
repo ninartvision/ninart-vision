@@ -41,7 +41,7 @@ export const article = defineType({
           name: 'alt',
           type: 'string',
           title: 'Alternative Text',
-          validation: (Rule) => Rule.required().warning('Alt text improves accessibility'),
+          validation: (Rule) => Rule.required().error('Alt text is required for accessibility'),
         }),
       ],
     }),

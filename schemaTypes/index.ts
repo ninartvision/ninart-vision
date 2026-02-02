@@ -16,6 +16,7 @@ import {sliderSection} from './objects/sliderSection'
 import {sliderReference} from './objects/sliderReference'
 import {pageBuilder} from './objects/pageBuilder'
 import {portableTextBlock} from './objects/portableTextBlock'
+import {slide} from './objects/slide'
 
 export const schemaTypes = [
   // Documents
@@ -37,4 +38,5 @@ export const schemaTypes = [
   textSection,
   sliderSection,
   sliderReference,
+  slide,
 ]

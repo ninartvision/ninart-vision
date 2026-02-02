@@ -29,6 +29,7 @@ export const siteSettings = defineType({
           name: 'alt',
           type: 'string',
           title: 'Alternative Text',
+          validation: (Rule) => Rule.required().error('Alt text is required for accessibility'),
         }),
       ],
     }),
@@ -39,6 +40,8 @@ export const siteSettings = defineType({
       of: [
         {
           type: 'object',
+          name: 'navLink',
+          title: 'Navigation Link',
           fields: [
             defineField({
               name: 'label',
@@ -66,14 +69,30 @@ export const siteSettings = defineType({
               type: 'reference',
               to: [{type: 'page'}],
               hidden: ({parent}) => parent?.linkType !== 'page',
+              validation: (Rule) =>
+                Rule.custom((value, context) => {
+                  const parent = context.parent as any
+                  if (parent?.linkType === 'page' && !value) {
+                    return 'Page link is required'
+                  }
+                  return true
+                }),
             }),
             defineField({
               name: 'externalUrl',
               title: 'External URL',
               type: 'url',
               validation: (Rule) =>
-                Rule.uri({
-                  scheme: ['http', 'https'],
+                Rule.custom((value, context) => {
+                  const parent = context.parent as any
+                  if (parent?.linkType === 'external') {
+                    if (!value) return 'External URL is required'
+                    // Validate URL format
+                    if (!/^(http|https):/.test(value)) {
+                      return 'Must be a valid URL starting with http:// or https://'
+                    }
+                  }
+                  return true
                 }),
               hidden: ({parent}) => parent?.linkType !== 'external',
             }),
@@ -111,6 +130,8 @@ export const siteSettings = defineType({
           of: [
             {
               type: 'object',
+              name: 'socialLink',
+              title: 'Social Link',
               fields: [
                 defineField({
                   name: 'platform',
@@ -125,6 +146,7 @@ export const siteSettings = defineType({
                       {title: 'YouTube', value: 'youtube'},
                     ],
                   },
+                  validation: (Rule) => Rule.required(),
                 }),
                 defineField({
                   name: 'url',
@@ -133,7 +155,7 @@ export const siteSettings = defineType({
                   validation: (Rule) =>
                     Rule.uri({
                       scheme: ['http', 'https'],
-                    }),
+                    }).required().error('URL is required'),
                 }),
               ],
               preview: {
