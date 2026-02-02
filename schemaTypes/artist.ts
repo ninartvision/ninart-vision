@@ -39,7 +39,7 @@ export const artist = defineType({
     }),
     defineField({
       name: 'bio',
-      title: 'Biography',
+      title: 'About',
       type: 'text',
       rows: 6,
     }),
