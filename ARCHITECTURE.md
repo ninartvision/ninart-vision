@@ -49,6 +49,9 @@ Link objects support:
 ### Data Fetching Pattern
 
 #### Homepage Query
+
+> **🔴 IMPORTANT**: Gallery queries must NOT fetch `slug` fields. See [SANITY_GLOBAL_AUDIT.md](SANITY_GLOBAL_AUDIT.md)
+
 ```groq
 *[_type == "homepage"][0]{
   title,
@@ -61,7 +64,10 @@ Link objects support:
         artworks[]->{
           _id,
           title,
-          slug,
+          year,
+          medium,
+          dimensions,
+          description,
           image{
             asset->{
               _id,
@@ -77,7 +83,10 @@ Link objects support:
         "artworks": *[_type == "artwork" && featured == true][0...^.limit]{
           _id,
           title,
-          slug,
+          year,
+          medium,
+          dimensions,
+          description,
           image{
             asset->{
               _id,
@@ -93,7 +102,10 @@ Link objects support:
         "artworks": *[_type == "artwork" && artist._ref == ^.artist._ref][0...^.limit]{
           _id,
           title,
-          slug,
+          year,
+          medium,
+          dimensions,
+          description,
           image{
             asset->{
               _id,

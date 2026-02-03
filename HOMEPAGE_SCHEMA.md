@@ -143,6 +143,10 @@
 ## GROQ Query Examples
 
 ### Fetch Full Homepage
+
+> **🔴 IMPORTANT**: Gallery sections must NOT fetch `slug` fields to prevent navigation interference.  
+> See [MODAL_GALLERY_FIX.md](MODAL_GALLERY_FIX.md) and [SANITY_GLOBAL_AUDIT.md](SANITY_GLOBAL_AUDIT.md)
+
 ```groq
 *[_type == "homepage"][0]{
   title,
@@ -164,23 +168,23 @@
       ...,
       artworkSource == "manual" => {
         artworks[]->{
-          _id, title, slug,
+          _id, title, year, medium, dimensions, description,
           image{asset->{_id, url, metadata{lqip, dimensions}}, alt},
-          artist->{name, slug}
+          artist->{name}
         }
       },
       artworkSource == "featured" => {
         "artworks": *[_type == "artwork" && featured == true][0...^.limit]{
-          _id, title, slug,
+          _id, title, year, medium, dimensions, description,
           image{asset->{_id, url, metadata{lqip, dimensions}}, alt},
-          artist->{name, slug}
+          artist->{name}
         }
       },
       artworkSource == "byArtist" => {
         "artworks": *[_type == "artwork" && artist._ref == ^.artist._ref][0...^.limit]{
-          _id, title, slug,
+          _id, title, year, medium, dimensions, description,
           image{asset->{_id, url, metadata{lqip, dimensions}}, alt},
-          artist->{name, slug}
+          artist->{name}
         }
       }
     },
