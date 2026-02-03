@@ -62,9 +62,10 @@ export const HOMEPAGE_QUERY = defineQuery(`
           artworks[]->{
             _id,
             title,
-            slug,
             year,
             medium,
+            dimensions,
+            description,
             image{
               asset->{
                 _id,
@@ -73,10 +74,7 @@ export const HOMEPAGE_QUERY = defineQuery(`
               },
               alt
             },
-            artist->{
-              name,
-              slug
-            }
+            artist->{name}
           }
         },
         
@@ -84,9 +82,10 @@ export const HOMEPAGE_QUERY = defineQuery(`
           "artworks": *[_type == "artwork" && featured == true][0...^.limit]{
             _id,
             title,
-            slug,
             year,
             medium,
+            dimensions,
+            description,
             image{
               asset->{
                 _id,
@@ -95,10 +94,7 @@ export const HOMEPAGE_QUERY = defineQuery(`
               },
               alt
             },
-            artist->{
-              name,
-              slug
-            }
+            artist->{name}
           }
         },
         
@@ -106,9 +102,10 @@ export const HOMEPAGE_QUERY = defineQuery(`
           "artworks": *[_type == "artwork" && artist._ref == ^.artist._ref][0...^.limit]{
             _id,
             title,
-            slug,
             year,
             medium,
+            dimensions,
+            description,
             image{
               asset->{
                 _id,
@@ -117,10 +114,7 @@ export const HOMEPAGE_QUERY = defineQuery(`
               },
               alt
             },
-            artist->{
-              name,
-              slug
-            }
+            artist->{name}
           }
         }
       },
@@ -540,10 +534,16 @@ export function HeroSection({ title, subtitle, image, cta }: Props) {
 ```
 
 ### Gallery Section
+
+> **🔴 CRITICAL**: DO NOT wrap gallery artworks in `<Link>` components!  
+> Use `<button>` elements with modal state instead. See [MODAL_GALLERY_FIX.md](MODAL_GALLERY_FIX.md)
+
 ```typescript
 // components/sections/GallerySection.tsx
+'use client'
+
+import { useState } from 'react'
 import Image from 'next/image'
-import Link from 'next/link'
 import { urlFor } from '@/sanity/lib/image'
 import { stegaClean } from '@sanity/client/stega'
 import type { HOMEPAGE_QUERYResult } from '@/sanity/types'
@@ -554,40 +554,149 @@ type Props = Extract<
 >
 
 export function GallerySection({ title, description, layout, artworks }: Props) {
+  const [modalOpen, setModalOpen] = useState(false)
+  const [selectedIndex, setSelectedIndex] = useState(0)
+  
   const layoutClass = stegaClean(layout) || 'grid'
 
+  const openModal = (index: number) => {
+    setSelectedIndex(index)
+    setModalOpen(true)
+  }
+
+  const closeModal = () => {
+    setModalOpen(false)
+  }
+
   return (
-    <section className="gallery-section">
-      {title && <h2>{title}</h2>}
-      {description && <p>{description}</p>}
-      
-      <div className={`gallery-${layoutClass}`}>
-        {artworks?.map((artwork) => (
-          <Link 
-            key={artwork._id} 
-            href={`/artworks/${artwork.slug?.current}`}
-            className="artwork-card"
+    <>
+      <section className="gallery-section">
+        {title && <h2>{title}</h2>}
+        {description && <p>{description}</p>}
+        
+        <div className={`gallery-${layoutClass}`}>
+          {artworks?.map((artwork, index) => (
+            <button
+              key={artwork._id}
+              onClick={(e) => {
+                e.preventDefault()
+                e.stopPropagation()
+                openModal(index)
+              }}
+              className="artwork-card"
+              type="button"
+              aria-label={`View ${artwork.title || 'artwork'} by ${artwork.artist?.name || 'unknown artist'}`}
+            >
+              {artwork.image && (
+                <Image
+                  src={urlFor(artwork.image).width(800).height(600).url()}
+                  alt={artwork.image.alt || artwork.title || ''}
+                  width={800}
+                  height={600}
+                  placeholder={artwork.image.asset?.metadata?.lqip ? 'blur' : 'empty'}
+                  blurDataURL={artwork.image.asset?.metadata?.lqip}
+                />
+              )}
+              
+              <div className="artwork-info">
+                <h3>{artwork.title}</h3>
+                {artwork.artist && <p className="artist">{artwork.artist.name}</p>}
+                {artwork.year && <p className="year">{artwork.year}</p>}
+              </div>
+            </button>
+          ))}
+        </div>
+      </section>
+
+      {/* Modal */}
+      {modalOpen && artworks && artworks.length > 0 && (
+        <div 
+          className="modal-overlay"
+          onClick={closeModal}
+          role="dialog"
+          aria-modal="true"
+        >
+          <div 
+            className="modal-content"
+            onClick={(e) => e.stopPropagation()}
           >
-            {artwork.image && (
-              <Image
-                src={urlFor(artwork.image).width(800).height(600).url()}
-                alt={artwork.image.alt || artwork.title || ''}
-                width={800}
-                height={600}
-                placeholder={artwork.image.asset?.metadata?.lqip ? 'blur' : 'empty'}
-                blurDataURL={artwork.image.asset?.metadata?.lqip}
-              />
-            )}
+            <button
+              className="modal-close"
+              onClick={closeModal}
+              type="button"
+              aria-label="Close modal"
+            >
+              ✕
+            </button>
             
-            <div className="artwork-info">
-              <h3>{artwork.title}</h3>
-              {artwork.artist && <p className="artist">{artwork.artist.name}</p>}
-              {artwork.year && <p className="year">{artwork.year}</p>}
-            </div>
-          </Link>
-        ))}
-      </div>
-    </section>
+            {artworks[selectedIndex] && (
+              <div className="modal-artwork">
+                {artworks[selectedIndex].image && (
+                  <Image
+                    src={urlFor(artworks[selectedIndex].image).width(1600).height(1200).url()}
+                    alt={artworks[selectedIndex].image.alt || artworks[selectedIndex].title || ''}
+                    width={1600}
+                    height={1200}
+                    className="modal-image"
+                  />
+                )}
+                
+                <div className="modal-info">
+                  <h2>{artworks[selectedIndex].title}</h2>
+                  {artworks[selectedIndex].artist && (
+                    <p className="artist">{artworks[selectedIndex].artist.name}</p>
+                  )}
+                  {artworks[selectedIndex].year && (
+                    <p className="year">{artworks[selectedIndex].year}</p>
+                  )}
+                  {artworks[selectedIndex].medium && (
+                    <p className="medium">{artworks[selectedIndex].medium}</p>
+                  )}
+                  {artworks[selectedIndex].dimensions && (
+                    <p className="dimensions">{artworks[selectedIndex].dimensions}</p>
+                  )}
+                  {artworks[selectedIndex].description && (
+                    <p className="description">{artworks[selectedIndex].description}</p>
+                  )}
+                </div>
+
+                {/* Navigation */}
+                {artworks.length > 1 && (
+                  <>
+                    <button
+                      className="modal-nav modal-prev"
+                      onClick={(e) => {
+                        e.stopPropagation()
+                        setSelectedIndex((prev) => 
+                          prev > 0 ? prev - 1 : artworks.length - 1
+                        )
+                      }}
+                      type="button"
+                      aria-label="Previous artwork"
+                    >
+                      ‹
+                    </button>
+                    <button
+                      className="modal-nav modal-next"
+                      onClick={(e) => {
+                        e.stopPropagation()
+                        setSelectedIndex((prev) => 
+                          prev < artworks.length - 1 ? prev + 1 : 0
+                        )
+                      }}
+                      type="button"
+                      aria-label="Next artwork"
+                    >
+                      ›
+                    </button>
+                  </>
+                )}
+              </div>
+            )}
+          </div>
+        </div>
+      )}
+    </>
   )
 }
 ```
