@@ -165,6 +165,23 @@ export const HOMEPAGE_QUERY = defineQuery(`
               alt
             }
           }
+        },
+        
+        artistSource == "all" => {
+          "artists": *[_type == "artist"] | order(name asc)[0...^.limit]{
+            _id,
+            name,
+            slug,
+            bio,
+            image{
+              asset->{
+                _id,
+                url,
+                metadata{lqip, dimensions}
+              },
+              alt
+            }
+          }
         }
       },
       

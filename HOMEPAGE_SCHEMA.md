@@ -72,7 +72,7 @@
   _key: string,
   title: string,
   description: string,
-  artistSource: 'manual' | 'featured',
+  artistSource: 'manual' | 'featured' | 'all',
   
   // If manual
   artists: reference[],             // To artist documents
@@ -195,6 +195,13 @@
       },
       artistSource == "featured" => {
         "artists": *[_type == "artist" && featured == true][0...^.limit]{
+          _id, name, slug,
+          image{asset->{_id, url, metadata{lqip, dimensions}}, alt},
+          bio
+        }
+      },
+      artistSource == "all" => {
+        "artists": *[_type == "artist"] | order(name asc)[0...^.limit]{
           _id, name, slug,
           image{asset->{_id, url, metadata{lqip, dimensions}}, alt},
           bio

@@ -26,6 +26,7 @@ export const artistSection = defineType({
         list: [
           {title: 'Select Manually', value: 'manual'},
           {title: 'Featured Artists', value: 'featured'},
+          {title: 'All Artists', value: 'all'},
         ],
         layout: 'radio',
       },
