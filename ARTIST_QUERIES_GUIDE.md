@@ -113,12 +113,13 @@ Updated [artistSection.ts](schemaTypes/objects/artistSection.ts) to support thre
       },
       
       // ALL ARTISTS - no featured filter, sorted alphabetically
+      // Note: bio field excluded for Artists page - content not rendered on frontend
       artistSource == "all" => {
         "artists": *[_type == "artist"] | order(name asc)[0...^.limit]{
           _id,
           name,
           slug,
-          bio,
+          // bio intentionally excluded
           image{
             asset->{_id, url, metadata{lqip, dimensions}},
             alt

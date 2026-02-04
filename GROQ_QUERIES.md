@@ -3,6 +3,8 @@
 > **🔴 CRITICAL**: For gallery sections displaying artworks in modals, **NEVER** fetch `slug` fields.  
 > Slugs create navigation links that interfere with modal behavior. See [MODAL_GALLERY_FIX.md](MODAL_GALLERY_FIX.md) for details.
 
+> **📝 NOTE**: The Artists page **excludes** the `bio` field from artist queries. Bio content is not rendered on the Artists page frontend. See [ARTISTS_PAGE_NO_BIO.md](ARTISTS_PAGE_NO_BIO.md) for details.
+
 ---
 
 ## 🏠 Homepage Query (Featured Artists Only)
@@ -111,14 +113,14 @@
       description,
       layout,
       artistSource,
-      showBio,
+      // Note: showBio intentionally excluded - bio content not rendered on Artists page
       
       artistSource == "manual" => {
         artists[]->{
           _id,
           name,
           slug,
-          bio,
+          // Note: bio field excluded for Artists page
           image{asset->{_id, url, metadata{lqip, dimensions}}, alt}
         }
       },
@@ -128,7 +130,7 @@
           _id,
           name,
           slug,
-          bio,
+          // Note: bio field excluded for Artists page
           image{asset->{_id, url, metadata{lqip, dimensions}}, alt}
         }
       }
@@ -147,6 +149,8 @@
 | **Filter** | `featured == true` | No filter |
 | **Artist Source** | `"featured"` | `"all"` |
 | **Sorting** | Not specified | `order(name asc)` |
+| **Bio Field** | ✅ Included | ❌ Excluded |
+| **showBio Field** | ✅ Included | ❌ Excluded |
 
 ---
 
@@ -187,7 +191,7 @@ _type == "artistSection" => {
       _id,
       name,
       slug,
-      bio,
+      // Note: bio field excluded when using "all" source (typically Artists page)
       image{asset->{_id, url, metadata{lqip, dimensions}}, alt}
     }
   }

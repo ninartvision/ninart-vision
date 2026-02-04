@@ -73,7 +73,7 @@ export const artistSection = defineType({
       name: 'showBio',
       title: 'Show Biography',
       type: 'boolean',
-      description: 'Display artist biography in preview',
+      description: 'Display artist biography in preview. Note: For Artists page, set to false - bio content is not rendered on frontend.',
       initialValue: true,
     }),
     defineField({
