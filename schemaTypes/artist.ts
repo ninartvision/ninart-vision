@@ -21,7 +21,19 @@ export const artist = defineType({
         source: 'name',
         maxLength: 96,
       },
-      validation: (Rule) => Rule.required(),
+      validation: (Rule) => Rule.required().custom(async (slug, context) => {
+        if (!slug?.current) return true
+        
+        const client = context.getClient({apiVersion: '2025-02-05'})
+        const id = context.document?._id?.replace(/^drafts\./, '')
+        
+        const existing = await client.fetch(
+          `count(*[_type == "artist" && slug.current == $slug && _id != $id])`,
+          {slug: slug.current, id}
+        )
+        
+        return existing === 0 || 'Slug already exists for another artist'
+      }),
     }),
     defineField({
       name: 'image',
