@@ -15,14 +15,15 @@
     "sanity"
   ],
   "dependencies": {
-    "@sanity/vision": "^5.7.0",
+    "@sanity/vision": "^5.8.1",
     "react": "^19.1",
     "react-dom": "^19.1",
-    "sanity": "^5.7.0",
+    "sanity": "^5.8.1",
     "styled-components": "^6.1.18"
   },
   "devDependencies": {
     "@sanity/eslint-config-studio": "^6.0.0",
+    "@sanity/image-url": "^2.0.3",
     "@types/react": "^19.1",
     "eslint": "^9.28",
     "prettier": "^3.5",

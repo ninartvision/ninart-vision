@@ -1,4 +1,4 @@
-import {defineType, defineField} from 'sanity'
+import {defineType, defineField, defineArrayMember} from 'sanity'
 import {ImageIcon} from '@sanity/icons'
 
 export const artwork = defineType({
@@ -44,16 +44,34 @@ export const artwork = defineType({
     }),
     defineField({
       name: 'image',
-      title: 'Artwork Image',
+      title: 'Main Artwork Image',
       type: 'image',
+      description: 'Primary image displayed in listings and previews',
       options: {hotspot: true},
-      validation: (Rule) => Rule.required(),
       fields: [
         defineField({
           name: 'alt',
           type: 'string',
           title: 'Alternative Text',
-          validation: (Rule) => Rule.required().error('Alt text is required for accessibility'),
+        }),
+      ],
+    }),
+    defineField({
+      name: 'images',
+      title: 'Image Gallery',
+      type: 'array',
+      description: 'Additional images for the artwork modal gallery',
+      of: [
+        defineArrayMember({
+          type: 'image',
+          options: {hotspot: true},
+          fields: [
+            defineField({
+              name: 'alt',
+              type: 'string',
+              title: 'Alternative Text',
+            }),
+          ],
         }),
       ],
     }),
@@ -79,6 +97,27 @@ export const artwork = defineType({
       title: 'Description',
       type: 'text',
       rows: 4,
+    }),
+    defineField({
+      name: 'price',
+      title: 'Price',
+      type: 'number',
+      description: 'Price in your currency (e.g., EUR, USD)',
+      validation: (Rule) => Rule.min(0),
+    }),
+    defineField({
+      name: 'status',
+      title: 'Status',
+      type: 'string',
+      description: 'Current availability status',
+      options: {
+        list: [
+          {title: 'For Sale', value: 'sale'},
+          {title: 'Sold', value: 'sold'},
+        ],
+        layout: 'radio',
+      },
+      initialValue: 'sale',
     }),
     defineField({
       name: 'featured',
