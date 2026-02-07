@@ -56,6 +56,13 @@ export const artist = defineType({
       rows: 6,
     }),
     defineField({
+      name: 'style',
+      title: 'Artistic Style',
+      type: 'string',
+      description: 'Primary artistic style or movement (e.g., Contemporary Abstract, Impressionist)',
+      placeholder: 'e.g., Contemporary Abstract & Impressionist',
+    }),
+    defineField({
       name: 'featured',
       title: 'Featured Artist',
       type: 'boolean',
