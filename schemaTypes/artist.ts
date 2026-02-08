@@ -1,22 +1,40 @@
 import {defineType, defineField} from 'sanity'
 import {UserIcon} from '@sanity/icons'
 
+/**
+ * Artist Document Schema
+ * 
+ * FRONTEND REQUIREMENTS:
+ * - CRITICAL fields: _id, name, slug (always include)
+ * - HIGH priority: image, bio, style (include in most views)
+ * - MEDIUM priority: featured (filtering only)
+ * 
+ * Standard GROQ projections: see schemaTypes/_standards/fieldStandards.ts
+ */
 export const artist = defineType({
   name: 'artist',
   title: 'Artist',
   type: 'document',
   icon: UserIcon,
   fields: [
+    // ==========================================
+    // REQUIRED FIELDS (CRITICAL PRIORITY)
+    // ==========================================
+    
     defineField({
       name: 'name',
       title: 'Artist Name',
       type: 'string',
+      description: 'Full artist name - displayed in all views',
       validation: (Rule) => Rule.required(),
+      
+      // FRONTEND: CRITICAL - Always include in queries
     }),
     defineField({
       name: 'slug',
       title: 'Slug',
       type: 'slug',
+      description: 'URL-friendly identifier for routing',
       options: {
         source: 'name',
         maxLength: 96,
@@ -34,26 +52,43 @@ export const artist = defineType({
         
         return existing === 0 || 'Slug already exists for another artist'
       }),
+      
+      // FRONTEND: CRITICAL - Required for routing to detail pages
+      // Query as: "slug": slug.current
     }),
+    
+    // ==========================================
+    // HIGH PRIORITY OPTIONAL FIELDS
+    // ==========================================
+    
     defineField({
       name: 'image',
-      title: 'Profile Image',
+      title: 'Artist Photo',
       type: 'image',
+      description: 'Artist profile photo - displayed in cards and detail pages',
       options: {hotspot: true},
       fields: [
         defineField({
           name: 'alt',
           type: 'string',
           title: 'Alternative Text',
+          description: 'Describe the image for screen readers',
           validation: (Rule) => Rule.required().error('Alt text is required for accessibility'),
         }),
       ],
+      
+      // FRONTEND: HIGH - Include in all user-facing views
+      // Query as: image{asset->{_id, url, metadata{lqip, dimensions}}, alt}
     }),
     defineField({
       name: 'bio',
       title: 'About',
       type: 'text',
+      description: 'Artist biography - displayed in detail pages and bio-enabled cards',
       rows: 6,
+      
+      // FRONTEND: HIGH - Include in detail views and artist cards with bio toggle
+      // Often omitted from simple list views for performance
     }),
     defineField({
       name: 'style',
@@ -61,13 +96,25 @@ export const artist = defineType({
       type: 'string',
       description: 'Primary artistic style or movement (e.g., Contemporary Abstract, Impressionist)',
       placeholder: 'e.g., Contemporary Abstract & Impressionist',
+      
+      // FRONTEND: HIGH - Include in artist cards and detail pages
+      // Provides important context for viewers
     }),
+    
+    // ==========================================
+    // MEDIUM PRIORITY FIELDS
+    // ==========================================
+    
     defineField({
       name: 'featured',
       title: 'Featured Artist',
       type: 'boolean',
       description: 'Show this artist in featured sections',
       initialValue: false,
+      
+      // FRONTEND: MEDIUM - Used primarily for filtering
+      // Query filter: *[_type == "artist" && featured == true]
+      // Include field to show featured badges in UI
     }),
   ],
   preview: {
