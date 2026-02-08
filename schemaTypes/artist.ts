@@ -94,23 +94,61 @@ export const artist = defineType({
       // This appears as the subtitle under the artist name/avatar
     }),
     defineField({
+      name: 'specialty',
+      title: 'Specialty',
+      type: 'string',
+      description: 'Artist specialty or medium (e.g., "Oil Painting", "Sculpture")',
+      placeholder: 'e.g., Oil Painting, Mixed Media',
+      validation: (Rule) => Rule.max(100),
+      
+      // FRONTEND: HIGH - Include in artist cards
+      // Alternative to subtitle for categorization
+    }),
+    
+    // ==========================================
+    // REQUIRED FIELDS (CRITICAL PRIORITY)
+    // ==========================================
+    
+    defineField({
       name: 'image',
       title: 'Artist Photo',
       type: 'image',
-      description: 'Artist profile photo - displayed in cards and detail pages',
-      options: {hotspot: true},
+      description: 'Artist profile photo - REQUIRED for visibility on website',
+      options: {
+        hotspot: true,
+      },
+      validation: (Rule) => Rule.required().custom((image) => {
+        // Ensure image asset exists, not just empty image object
+        if (!image?.asset) {
+          return 'Artist photo is required. Please upload an image.'
+        }
+        return true
+      }).error('Artist photo is required for publication'),
       fields: [
         defineField({
           name: 'alt',
           type: 'string',
           title: 'Alternative Text',
-          description: 'Describe the image for screen readers',
-          validation: (Rule) => Rule.required().error('Alt text is required for accessibility'),
+          description: 'Describe the image for screen readers (required for accessibility)',
+          placeholder: 'e.g., Portrait of artist in their studio',
+          validation: (Rule) => 
+            Rule.required()
+              .min(10)
+              .max(200)
+              .error('Alt text is required and should be 10-200 characters'),
+        }),
+        defineField({
+          name: 'title',
+          type: 'string',
+          title: 'Image Title',
+          description: 'Optional title for the image (appears on hover)',
+          placeholder: 'e.g., Artist Name - Official Portrait',
+          validation: (Rule) => Rule.max(100),
         }),
       ],
       
-      // FRONTEND: HIGH - Include in all user-facing views
-      // Query as: image{asset->{_id, url, metadata{lqip, dimensions}}, alt}
+      // FRONTEND: CRITICAL - Required in all user-facing views
+      // Query as: image{asset->{_id, url, metadata{lqip, dimensions}}, alt, title}
     }),
     defineField({
       name: 'gallery',
@@ -127,13 +165,25 @@ export const artist = defineType({
               type: 'string',
               title: 'Alternative Text',
               description: 'Describe this image for screen readers',
+              validation: (Rule) => 
+                Rule.required()
+                  .min(10)
+                  .max(200)
+                  .error('Alt text is required for all gallery images'),
+            }),
+            defineField({
+              name: 'title',
+              type: 'string',
+              title: 'Image Title',
+              description: 'Optional title for this gallery image',
+              validation: (Rule) => Rule.max(100),
             }),
           ],
         },
       ],
       
       // FRONTEND: HIGH - Include in artist detail pages
-      // Query as: gallery[]{asset->{_id, url, metadata{lqip, dimensions}}, alt, _key}
+      // Query as: gallery[]{asset->{_id, url, metadata{lqip, dimensions}}, alt, title, _key}
     }),
     defineField({
       name: 'bio',
