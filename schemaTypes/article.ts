@@ -78,6 +78,13 @@ export const article = defineType({
           description: 'Describe the image for screen readers',
           validation: (Rule) => Rule.required().error('Alt text is required for accessibility'),
         }),
+        defineField({
+          name: 'title',
+          type: 'string',
+          title: 'Image Title',
+          description: 'Optional title for the image (appears on hover)',
+          validation: (Rule) => Rule.max(100),
+        }),
       ],
     }),
     defineField({

@@ -8,13 +8,16 @@ interface Artwork {
   _id: string
   title: string
   year?: number
-  status?: 'sale' | 'sold'
+  status?: 'draft' | 'published' | 'sold' | 'hidden'
   image?: {
     asset: {
       _ref: string
     }
+    alt?: string
+    title?: string
   }
   medium?: string
+  order?: number
 }
 
 export function ArtistArtworksView(props: {document: {displayed: {_id?: string}}}) {
@@ -34,12 +37,17 @@ export function ArtistArtworksView(props: {document: {displayed: {_id?: string}}
   useEffect(() => {
     if (!artistId) return
 
-    const query = `*[_type == "artwork" && artist._ref == $artistId] | order(_createdAt desc) {
+    const query = `*[_type == "artwork" && artist._ref == $artistId && !(_id in path("drafts.**"))] | order(coalesce(order, 999) asc, _createdAt desc) {
       _id,
       title,
       year,
       status,
-      image,
+      order,
+      image{
+        asset->{_id, url},
+        alt,
+        title
+      },
       medium
     }`
 
@@ -153,10 +161,18 @@ export function ArtistArtworksView(props: {document: {displayed: {_id?: string}}
                       )}
                       {artwork.status && (
                         <Badge
-                          tone={artwork.status === 'sale' ? 'positive' : 'caution'}
+                          tone={
+                            artwork.status === 'published' ? 'positive' :
+                            artwork.status === 'sold' ? 'caution' :
+                            artwork.status === 'draft' ? 'default' :
+                            'critical'
+                          }
                           fontSize={0}
                         >
-                          {artwork.status === 'sale' ? 'For Sale' : 'Sold'}
+                          {artwork.status === 'published' ? 'Published' :
+                           artwork.status === 'sold' ? 'Sold' :
+                           artwork.status === 'draft' ? 'Draft' :
+                           'Hidden'}
                         </Badge>
                       )}
                     </Flex>

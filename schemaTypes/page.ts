@@ -74,6 +74,18 @@ export const page = defineType({
           type: 'string',
           title: 'Alternative Text',
           description: 'Describe the image for screen readers',
+          validation: (Rule) =>
+            Rule.required()
+              .min(10)
+              .max(200)
+              .error('Alt text is required and should be 10-200 characters'),
+        }),
+        defineField({
+          name: 'title',
+          type: 'string',
+          title: 'Image Title',
+          description: 'Optional title for the image (appears on hover)',
+          validation: (Rule) => Rule.max(100),
         }),
       ],
     }),

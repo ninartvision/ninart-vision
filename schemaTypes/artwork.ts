@@ -107,19 +107,39 @@ export const artwork = defineType({
       name: 'image',
       title: 'Main Artwork Image',
       type: 'image',
-      description: 'Primary image displayed in listings and previews',
+      description: 'Primary image displayed in listings and previews - REQUIRED',
       options: {hotspot: true},
+      validation: (Rule) => Rule.required().custom((image) => {
+        if (!image?.asset) {
+          return 'Artwork image is required. Please upload an image.'
+        }
+        return true
+      }).error('Artwork image is required for publication'),
       fields: [
         defineField({
           name: 'alt',
           type: 'string',
           title: 'Alternative Text',
-          description: 'Describe the artwork for screen readers',
+          description: 'Describe the artwork for screen readers (required for accessibility)',
+          placeholder: 'e.g., Abstract painting with bold red and blue strokes',
+          validation: (Rule) =>
+            Rule.required()
+              .min(10)
+              .max(200)
+              .error('Alt text is required and should be 10-200 characters'),
+        }),
+        defineField({
+          name: 'title',
+          type: 'string',
+          title: 'Image Title',
+          description: 'Optional title for the image (appears on hover)',
+          placeholder: 'e.g., Artwork Title - Artist Name',
+          validation: (Rule) => Rule.max(100),
         }),
       ],
       
-      // FRONTEND: HIGH - Include in all user-facing views
-      // Query as: image{asset->{_id, url, metadata{lqip, dimensions}}, alt}
+      // FRONTEND: CRITICAL - Required in all user-facing views
+      // Query as: image{asset->{_id, url, metadata{lqip, dimensions}}, alt, title}
     }),
     defineField({
       name: 'images',
@@ -136,13 +156,25 @@ export const artwork = defineType({
               type: 'string',
               title: 'Alternative Text',
               description: 'Describe this image for screen readers',
+              validation: (Rule) =>
+                Rule.required()
+                  .min(10)
+                  .max(200)
+                  .error('Alt text is required for all gallery images'),
+            }),
+            defineField({
+              name: 'title',
+              type: 'string',
+              title: 'Image Title',
+              description: 'Optional title for this gallery image',
+              validation: (Rule) => Rule.max(100),
             }),
           ],
         }),
       ],
       
       // FRONTEND: HIGH - Include in modal/detail views with galleries
-      // Query as: images[]{asset->{_id, url, metadata{lqip, dimensions}}, alt, _key}
+      // Query as: images[]{asset->{_id, url, metadata{lqip, dimensions}}, alt, title, _key}
     }),
     
     // ==========================================
