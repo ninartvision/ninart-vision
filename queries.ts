@@ -512,7 +512,7 @@ export const HOMEPAGE_QUERY = `
       },
 
       artworkSource == "featured" => {
-        "artworks": *[_type == "artwork" && featured == true && status in ["published", "sold"] && !(_id in path("drafts.**"))][0...^.limit] {
+          "artworks": *[_type == "artwork" && status in ["published", "sold"] && !(_id in path("drafts.**"))] | order(coalesce(order, 999) asc, _createdAt desc)[0...^.limit] {
           _id,
           title,
           shortDescription,
