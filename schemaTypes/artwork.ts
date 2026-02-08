@@ -238,6 +238,28 @@ export const artwork = defineType({
       // FRONTEND: MEDIUM - Used for filtering and badges
       // Query filter: *[_type == "artwork" && featured == true]
     }),
+    
+    // ==========================================
+    // DISPLAY CONTROL
+    // ==========================================
+    
+    defineField({
+      name: 'order',
+      title: 'Display Order',
+      type: 'number',
+      description: 'Control the display order of artworks (lower numbers appear first). Leave empty for automatic ordering.',
+      placeholder: 'e.g., 1, 2, 3...',
+      validation: (Rule) => 
+        Rule.integer()
+          .min(0)
+          .warning('Order should be 0 or greater'),
+      
+      // FRONTEND: MEDIUM - Use for manual sorting control
+      // Query order: | order(coalesce(order, 999) asc, _createdAt desc)
+      // This ensures:
+      // - Artworks WITH order values appear first (sorted by order number)
+      // - Artworks WITHOUT order values appear last (sorted by creation date)
+    }),
   ],
   preview: {
     select: {
