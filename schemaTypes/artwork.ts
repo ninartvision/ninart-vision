@@ -4,11 +4,24 @@ import {ImageIcon} from '@sanity/icons'
 /**
  * Artwork Document Schema
  * 
+ * Complete control center for artwork content management.
+ * 
+ * CORE FIELDS:
+ * - title, slug: Identity and routing
+ * - artist: Reference to artist document
+ * - image, images: Visual content (main image + gallery)
+ * - shortDescription, description: Text content (brief to detailed)
+ * - year, medium, dimensions: artwork specifications
+ * - category: Style/type categorization
+ * - status: Visibility & availability (draft/published/sold/hidden)
+ * - price: Optional pricing
+ * - featured: Homepage/special section highlighting
+ * 
  * FRONTEND REQUIREMENTS:
  * - CRITICAL fields: _id, title, slug, artist (always include)
- * - HIGH priority: image, images (include in galleries and modals)
- * - MEDIUM priority: year, medium, dimensions, description
- * - LOW priority: price, status (e-commerce only)
+ * - HIGH priority: shortDescription, image, images (include in galleries and modals)
+ * - MEDIUM priority: year, medium, dimensions, description, category, status
+ * - LOW priority: price (e-commerce only)
  * 
  * ⚠️ IMPORTANT: DO NOT include `slug` in modal gallery queries
  * Slugs create navigation links that interfere with modal behavior
@@ -79,6 +92,17 @@ export const artwork = defineType({
     // HIGH PRIORITY OPTIONAL FIELDS
     // ==========================================
     
+    defineField({
+      name: 'shortDescription',
+      title: 'Short Description',
+      type: 'text',
+      description: 'Brief 1-2 line description of the artwork',
+      rows: 2,
+      validation: (Rule) => Rule.max(150).warning('Keep under 150 characters for best display'),
+      
+      // FRONTEND: HIGH - Include in artwork cards and gallery views
+      // Short description appearing with artwork title
+    }),
     defineField({
       name: 'image',
       title: 'Main Artwork Image',
@@ -153,11 +177,20 @@ export const artwork = defineType({
       // FRONTEND: MEDIUM - Include in detail/modal views
     }),
     defineField({
+      name: 'category',
+      title: 'Category/Style',
+      type: 'string',
+      description: 'Artwork category or style (e.g., Abstract, Landscape, Portrait)',
+      placeholder: 'e.g., Abstract Expressionism',
+      
+      // FRONTEND: MEDIUM - Include for filtering and categorization
+    }),
+    defineField({
       name: 'description',
-      title: 'Description',
+      title: 'Full Description',
       type: 'text',
-      description: 'Detailed description of the artwork',
-      rows: 4,
+      description: 'Detailed description of the artwork, story, and inspiration',
+      rows: 6,
       
       // FRONTEND: MEDIUM - Include in detail/modal views
     }),
@@ -179,17 +212,21 @@ export const artwork = defineType({
       name: 'status',
       title: 'Status',
       type: 'string',
-      description: 'Current availability status',
+      description: 'Publication and availability status',
       options: {
         list: [
-          {title: 'For Sale', value: 'sale'},
-          {title: 'Sold', value: 'sold'},
+          {title: 'Draft - Not visible', value: 'draft'},
+          {title: 'Published - Live on website', value: 'published'},
+          {title: 'Sold - Marked as sold', value: 'sold'},
+          {title: 'Hidden - Temporarily hidden', value: 'hidden'},
         ],
         layout: 'radio',
       },
-      initialValue: 'sale',
+      initialValue: 'draft',
+      validation: (Rule) => Rule.required(),
       
-      // FRONTEND: LOW - Include only in e-commerce contexts
+      // FRONTEND: MEDIUM - Use for filtering visible content
+      // Query filter: *[_type == "artwork" && status in ["published", "sold"]]
     }),
     defineField({
       name: 'featured',

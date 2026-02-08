@@ -4,10 +4,20 @@ import {UserIcon} from '@sanity/icons'
 /**
  * Artist Document Schema
  * 
+ * Complete control center for artist content management.
+ * 
+ * CORE FIELDS:
+ * - name, slug: Identity and routing
+ * - image, gallery: Visual content (main photo + additional images)
+ * - shortDescription, subtitle, bio: Text content (brief to detailed)
+ * - style: Artistic categorization
+ * - status: Visibility control (draft/published/hidden)
+ * - featured: Homepage/special section highlighting
+ * 
  * FRONTEND REQUIREMENTS:
  * - CRITICAL fields: _id, name, slug (always include)
  * - HIGH priority: shortDescription, subtitle, image, bio, style (include in most views)
- * - MEDIUM priority: featured (filtering only)
+ * - MEDIUM priority: gallery, status, featured (filtering and detail views)
  * 
  * Standard GROQ projections: see schemaTypes/_standards/fieldStandards.ts
  */
@@ -103,6 +113,29 @@ export const artist = defineType({
       // Query as: image{asset->{_id, url, metadata{lqip, dimensions}}, alt}
     }),
     defineField({
+      name: 'gallery',
+      title: 'Artist Gallery',
+      type: 'array',
+      description: 'Additional images showcasing the artist\'s work or studio',
+      of: [
+        {
+          type: 'image',
+          options: {hotspot: true},
+          fields: [
+            defineField({
+              name: 'alt',
+              type: 'string',
+              title: 'Alternative Text',
+              description: 'Describe this image for screen readers',
+            }),
+          ],
+        },
+      ],
+      
+      // FRONTEND: HIGH - Include in artist detail pages
+      // Query as: gallery[]{asset->{_id, url, metadata{lqip, dimensions}}, alt, _key}
+    }),
+    defineField({
       name: 'bio',
       title: 'About',
       type: 'text',
@@ -128,10 +161,29 @@ export const artist = defineType({
     // ==========================================
     
     defineField({
+      name: 'status',
+      title: 'Publish Status',
+      type: 'string',
+      description: 'Control visibility of this artist on the website',
+      options: {
+        list: [
+          {title: 'Draft - Not visible', value: 'draft'},
+          {title: 'Published - Live on website', value: 'published'},
+          {title: 'Hidden - Temporarily hidden', value: 'hidden'},
+        ],
+        layout: 'radio',
+      },
+      initialValue: 'draft',
+      validation: (Rule) => Rule.required(),
+      
+      // FRONTEND: MEDIUM - Use for filtering visible content
+      // Query filter: *[_type == "artist" && status == "published"]
+    }),
+    defineField({
       name: 'featured',
       title: 'Featured Artist',
       type: 'boolean',
-      description: 'Show this artist in featured sections',
+      description: 'Show this artist in featured sections and homepage highlights',
       initialValue: false,
       
       // FRONTEND: MEDIUM - Used primarily for filtering

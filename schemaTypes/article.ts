@@ -1,6 +1,27 @@
 import {defineType, defineField} from 'sanity'
 import {DocumentTextIcon} from '@sanity/icons'
 
+/**
+ * Article Document Schema
+ * 
+ * Complete control center for article/blog content management.
+ * 
+ * CORE FIELDS:
+ * - title, slug: Identity and routing
+ * - shortDescription: Brief summary for listings and SEO
+ * - mainImage: Featured/hero image
+ * - content: Full article content (portable text)
+ * - category: Article categorization
+ * - status: Visibility control (draft/published/hidden)
+ * - publishedAt: Publication date/time
+ * - featured: Homepage/special section highlighting
+ * - relatedArtists, relatedArtworks: Content relationships
+ * 
+ * FRONTEND REQUIREMENTS:
+ * - CRITICAL: _id, title, slug
+ * - HIGH: shortDescription, mainImage, content, publishedAt
+ * - MEDIUM: category, status, featured, related references
+ */
 export const article = defineType({
   name: 'article',
   title: 'Article',
@@ -45,28 +66,32 @@ export const article = defineType({
     }),
     defineField({
       name: 'mainImage',
-      title: 'Main Image',
+      title: 'Featured Image',
       type: 'image',
+      description: 'Main image displayed at the top of the article and in listings',
       options: {hotspot: true},
       fields: [
         defineField({
           name: 'alt',
           type: 'string',
           title: 'Alternative Text',
+          description: 'Describe the image for screen readers',
           validation: (Rule) => Rule.required().error('Alt text is required for accessibility'),
         }),
       ],
     }),
     defineField({
       name: 'content',
-      title: 'Content',
+      title: 'Article Content',
       type: 'portableTextBlock',
+      description: 'Full article content with rich text formatting',
       validation: (Rule) => Rule.required(),
     }),
     defineField({
       name: 'category',
       title: 'Category',
       type: 'string',
+      description: 'Article category for filtering and organization',
       options: {
         list: [
           {title: 'News', value: 'news'},
@@ -78,53 +103,68 @@ export const article = defineType({
       },
     }),
     defineField({
+      name: 'publishedAt',
+      title: 'Publication Date',
+      type: 'datetime',
+      description: 'Date and time the article was published',
+      validation: (Rule) => Rule.required(),
+      initialValue: () => new Date().toISOString(),
+    }),
+    defineField({
+      name: 'status',
+      title: 'Publish Status',
+      type: 'string',
+      description: 'Control visibility of this article on the website',
+      options: {
+        list: [
+          {title: 'Draft - Not visible', value: 'draft'},
+          {title: 'Published - Live on website', value: 'published'},
+          {title: 'Hidden - Temporarily hidden', value: 'hidden'},
+        ],
+        layout: 'radio',
+      },
+      initialValue: 'draft',
+      validation: (Rule) => Rule.required(),
+    }),
+    defineField({
+      name: 'featured',
+      title: 'Featured Article',
+      type: 'boolean',
+      description: 'Highlight this article in featured sections and homepage',
+      initialValue: false,
+    }),
+    defineField({
       name: 'relatedArtists',
       title: 'Related Artists',
       type: 'array',
+      description: 'Artists mentioned or featured in this article',
       of: [{type: 'reference', to: [{type: 'artist'}]}],
     }),
     defineField({
       name: 'relatedArtworks',
       title: 'Related Artworks',
       type: 'array',
+      description: 'Artworks mentioned or featured in this article',
       of: [{type: 'reference', to: [{type: 'artwork'}]}],
-    }),
-    defineField({
-      name: 'publishedAt',
-      title: 'Published At',
-      type: 'datetime',
-      validation: (Rule) => Rule.required(),
-      initialValue: () => new Date().toISOString(),
-    }),
-    defineField({
-      name: 'featured',
-      title: 'Featured Article',
-      type: 'boolean',
-      description: 'Show in featured sections',
-      initialValue: false,
-    }),
-    defineField({
-      name: 'published',
-      title: 'Published',
-      type: 'boolean',
-      description: 'Toggle visibility on website',
-      initialValue: true,
     }),
     defineField({
       name: 'seo',
       title: 'SEO',
       type: 'object',
+      description: 'Search engine optimization settings',
       fields: [
         defineField({
           name: 'metaTitle',
           title: 'Meta Title',
           type: 'string',
+          description: 'Page title for search engines (leave empty to use article title)',
           validation: (Rule) => Rule.max(60).warning('Keep under 60 characters for best SEO'),
         }),
         defineField({
           name: 'metaDescription',
           title: 'Meta Description',
           type: 'text',
+          description: 'Page description for search engines (leave empty to use short description)',
           rows: 3,
           validation: (Rule) => Rule.max(160).warning('Keep under 160 characters for best SEO'),
         }),
@@ -153,14 +193,15 @@ export const article = defineType({
       title: 'title',
       category: 'category',
       media: 'mainImage',
-      published: 'published',
+      status: 'status',
       featured: 'featured',
     },
-    prepare({title, category, media, published, featured}) {
-      const status = !published ? '(Draft)' : featured ? '(Featured)' : ''
+    prepare({title, category, media, status, featured}) {
+      const statusLabel = status === 'draft' ? '(Draft)' : status === 'hidden' ? '(Hidden)' : ''
+      const featuredLabel = featured && status === 'published' ? '(Featured)' : ''
       return {
         title,
-        subtitle: `${category || 'Article'} ${status}`.trim(),
+        subtitle: `${category || 'Article'} ${statusLabel || featuredLabel}`.trim(),
         media,
       }
     },
