@@ -347,17 +347,15 @@ export function ArtistArtworks({ artist }: ArtistArtworksProps) {
                   </div>
 
                   {/* Price and sold status */}
-                  <div className="mt-2 flex items-center gap-2 text-sm">
-                    <span className="inline-block w-2 h-2 rounded-full bg-red-500" />
-                    {artwork.status === 'sold' && (
-                      <span className="text-red-500">sold</span>
-                    )}
-                    {artwork.price != null && (
-                      <span className={artwork.status === 'sold' ? 'text-red-500' : ''}>
-                        €{artwork.price}
-                      </span>
-                    )}
-                  </div>
+                      <div className="mt-2 flex items-center text-sm">
+                        <span className="inline-block w-2 h-2 rounded-full bg-red-500" />
+                        {artwork.status === 'sold' && (
+                          <span className="text-red-500 ml-1">sold</span>
+                        )}
+                        {artwork.price != null && (
+                          <span className="ml-2">€{artwork.price}</span>
+                        )}
+                      </div>
                 </div>
               </div>
             )
