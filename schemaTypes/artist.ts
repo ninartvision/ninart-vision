@@ -197,10 +197,14 @@ export const artist = defineType({
       subtitle: 'subtitle',
       media: 'image',
       featured: 'featured',
+      status: 'status',
     },
-    prepare({title, subtitle, media, featured}) {
+    prepare({title, subtitle, media, featured, status}) {
+      const statusLabel = status === 'draft' ? ' (Draft)' : status === 'hidden' ? ' (Hidden)' : ''
+      const featuredLabel = featured && status === 'published' ? ' ⭐' : ''
+      
       return {
-        title,
+        title: title + statusLabel + featuredLabel,
         subtitle: subtitle || (featured ? 'Featured Artist' : 'Artist'),
         media,
       }

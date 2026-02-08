@@ -245,10 +245,13 @@ export const artwork = defineType({
       artistName: 'artist.name',
       media: 'image',
       year: 'year',
+      status: 'status',
     },
-    prepare({title, artistName, media, year}) {
+    prepare({title, artistName, media, year, status}) {
+      const statusLabel = status === 'draft' ? ' (Draft)' : status === 'hidden' ? ' (Hidden)' : status === 'sold' ? ' (Sold)' : ''
+      
       return {
-        title,
+        title: title + statusLabel,
         subtitle: `${artistName || 'Unknown Artist'}${year ? ` (${year})` : ''}`,
         media,
       }
