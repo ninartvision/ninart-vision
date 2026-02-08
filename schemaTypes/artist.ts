@@ -6,7 +6,7 @@ import {UserIcon} from '@sanity/icons'
  * 
  * FRONTEND REQUIREMENTS:
  * - CRITICAL fields: _id, name, slug (always include)
- * - HIGH priority: image, bio, style (include in most views)
+ * - HIGH priority: shortDescription, subtitle, image, bio, style (include in most views)
  * - MEDIUM priority: featured (filtering only)
  * 
  * Standard GROQ projections: see schemaTypes/_standards/fieldStandards.ts
@@ -61,6 +61,17 @@ export const artist = defineType({
     // HIGH PRIORITY OPTIONAL FIELDS
     // ==========================================
     
+    defineField({
+      name: 'shortDescription',
+      title: 'Short Description',
+      type: 'text',
+      description: 'Brief 1-2 line description of the artist',
+      rows: 2,
+      validation: (Rule) => Rule.max(150).warning('Keep under 150 characters for best display'),
+      
+      // FRONTEND: HIGH - Include in artist cards and listings
+      // Short description appearing under artist name
+    }),
     defineField({
       name: 'subtitle',
       title: 'Subtitle',
