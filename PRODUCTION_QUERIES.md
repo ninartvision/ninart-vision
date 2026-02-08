@@ -73,7 +73,10 @@ console.log(artist.artworks[0].status) // "sale" or "sold"
 const ALL_ARTISTS = `*[_type == "artist" && !(_id in path("drafts.**"))] | order(name asc) {
   _id,
   name,
-  slug,
+  "slug": slug.current,
+  shortDescription,
+  subtitle,
+  specialty,
   featured,
   image{
     asset->{
@@ -81,7 +84,8 @@ const ALL_ARTISTS = `*[_type == "artist" && !(_id in path("drafts.**"))] | order
       url,
       metadata{lqip, dimensions}
     },
-    alt
+    alt,
+    title
   },
   "artworkCount": count(*[_type == "artwork" && artist._ref == ^._id && !(_id in path("drafts.**"))])
 }`

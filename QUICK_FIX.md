@@ -20,8 +20,18 @@ _type == "artistSection" => {
   
   artistSource == "featured" => {
     "artists": *[_type == "artist" && featured == true][0...^.limit]{
-      _id, name, slug, bio,
-      image{asset->{_id, url, metadata{lqip, dimensions}}, alt}
+      _id,
+      name,
+      "slug": slug.current,
+      shortDescription,
+      specialty,
+      subtitle,
+      bio,
+      image{
+        asset->{_id, url, metadata{lqip, dimensions}},
+        alt,
+        title
+      }
     }
   }
 }
@@ -35,7 +45,10 @@ artistSource == "all" => {
   "artists": *[_type == "artist"] | order(name asc)[0...^.limit]{
     _id,
     name,
-    slug,
+    "slug": slug.current,
+    shortDescription,
+    specialty,
+    subtitle,
     bio,
     image{
       asset->{
@@ -43,7 +56,8 @@ artistSource == "all" => {
         url,
         metadata{lqip, dimensions}
       },
-      alt
+      alt,
+      title
     }
   }
 }
@@ -66,24 +80,54 @@ _type == "artistSection" => {
   // Case 1: Manual selection
   artistSource == "manual" => {
     artists[]->{
-      _id, name, slug, bio,
-      image{asset->{_id, url, metadata{lqip, dimensions}}, alt}
+      _id,
+      name,
+      "slug": slug.current,
+      shortDescription,
+      specialty,
+      subtitle,
+      bio,
+      image{
+        asset->{_id, url, metadata{lqip, dimensions}},
+        alt,
+        title
+      }
     }
   },
   
   // Case 2: Featured artists only
   artistSource == "featured" => {
     "artists": *[_type == "artist" && featured == true][0...^.limit]{
-      _id, name, slug, bio,
-      image{asset->{_id, url, metadata{lqip, dimensions}}, alt}
+      _id,
+      name,
+      "slug": slug.current,
+      shortDescription,
+      specialty,
+      subtitle,
+      bio,
+      image{
+        asset->{_id, url, metadata{lqip, dimensions}},
+        alt,
+        title
+      }
     }
   },
   
   // Case 3: ALL artists (alphabetically sorted) ✅ ADD THIS
   artistSource == "all" => {
     "artists": *[_type == "artist"] | order(name asc)[0...^.limit]{
-      _id, name, slug, bio,
-      image{asset->{_id, url, metadata{lqip, dimensions}}, alt}
+      _id,
+      name,
+      "slug": slug.current,
+      shortDescription,
+      specialty,
+      subtitle,
+      bio,
+      image{
+        asset->{_id, url, metadata{lqip, dimensions}},
+        alt,
+        title
+      }
     }
   }
 }

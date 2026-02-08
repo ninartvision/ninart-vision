@@ -28,9 +28,16 @@
         artists[]->{
           _id,
           name,
-          slug,
+          "slug": slug.current,
+          shortDescription,
+          subtitle,
+          specialty,
           bio,
-          image{asset->{_id, url, metadata{lqip, dimensions}}, alt}
+          image{
+            asset->{_id, url, metadata{lqip, dimensions}},
+            alt,
+            title
+          }
         }
       },
       
@@ -38,9 +45,16 @@
         "artists": *[_type == "artist" && featured == true][0...^.limit]{
           _id,
           name,
-          slug,
+          "slug": slug.current,
+          shortDescription,
+          subtitle,
+          specialty,
           bio,
-          image{asset->{_id, url, metadata{lqip, dimensions}}, alt}
+          image{
+            asset->{_id, url, metadata{lqip, dimensions}},
+            alt,
+            title
+          }
         }
       }
     },
@@ -119,9 +133,16 @@
         artists[]->{
           _id,
           name,
-          slug,
+          "slug": slug.current,
+          shortDescription,
+          subtitle,
+          specialty,
           // Note: bio field excluded for Artists page
-          image{asset->{_id, url, metadata{lqip, dimensions}}, alt}
+          image{
+            asset->{_id, url, metadata{lqip, dimensions}},
+            alt,
+            title
+          }
         }
       },
       
@@ -129,9 +150,16 @@
         "artists": *[_type == "artist"] | order(name asc)[0...^.limit]{
           _id,
           name,
-          slug,
+          "slug": slug.current,
+          shortDescription,
+          subtitle,
+          specialty,
           // Note: bio field excluded for Artists page
-          image{asset->{_id, url, metadata{lqip, dimensions}}, alt}
+          image{
+            asset->{_id, url, metadata{lqip, dimensions}},
+            alt,
+            title
+          }
         }
       }
     }
@@ -190,9 +218,16 @@ _type == "artistSection" => {
     "artists": *[_type == "artist"] | order(name asc)[0...^.limit]{
       _id,
       name,
-      slug,
+      "slug": slug.current,
+      shortDescription,
+      subtitle,
+      specialty,
       // Note: bio field excluded when using "all" source (typically Artists page)
-      image{asset->{_id, url, metadata{lqip, dimensions}}, alt}
+      image{
+        asset->{_id, url, metadata{lqip, dimensions}},
+        alt,
+        title
+      }
     }
   }
 }
@@ -220,8 +255,8 @@ export const HOMEPAGE_QUERY = defineQuery(`
         layout,
         artistSource,
         showBio,
-        artistSource == "manual" => { artists[]->{_id, name, slug, bio, image{asset->{_id, url, metadata{lqip, dimensions}}, alt}} },
-        artistSource == "featured" => { "artists": *[_type == "artist" && featured == true][0...^.limit]{_id, name, slug, bio, image{asset->{_id, url, metadata{lqip, dimensions}}, alt}} }
+        artistSource == "manual" => { artists[]->{_id, name, "slug": slug.current, shortDescription, subtitle, specialty, bio, image{asset->{_id, url, metadata{lqip, dimensions}}, alt, title}} },
+        artistSource == "featured" => { "artists": *[_type == "artist" && featured == true][0...^.limit]{_id, name, "slug": slug.current, shortDescription, subtitle, specialty, bio, image{asset->{_id, url, metadata{lqip, dimensions}}, alt, title}} }
       }
     }
   }
@@ -240,8 +275,8 @@ export const ARTISTS_PAGE_QUERY = defineQuery(`
         layout,
         artistSource,
         showBio,
-        artistSource == "manual" => { artists[]->{_id, name, slug, bio, image{asset->{_id, url, metadata{lqip, dimensions}}, alt}} },
-        artistSource == "all" => { "artists": *[_type == "artist"] | order(name asc)[0...^.limit]{_id, name, slug, bio, image{asset->{_id, url, metadata{lqip, dimensions}}, alt}} }
+        artistSource == "manual" => { artists[]->{_id, name, "slug": slug.current, shortDescription, subtitle, specialty, bio, image{asset->{_id, url, metadata{lqip, dimensions}}, alt, title}} },
+        artistSource == "all" => { "artists": *[_type == "artist"] | order(name asc)[0...^.limit]{_id, name, "slug": slug.current, shortDescription, subtitle, specialty, bio, image{asset->{_id, url, metadata{lqip, dimensions}}, alt, title}} }
       }
     }
   }

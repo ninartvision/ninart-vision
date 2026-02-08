@@ -55,6 +55,7 @@ defineField({
   _id,
   name,
   "slug": slug.current,
+  shortDescription,
   specialty,
   subtitle,
   image{
@@ -87,6 +88,7 @@ defineField({
   _id,
   name,
   "slug": slug.current,
+  shortDescription,
   specialty,
   subtitle,
   bio,
@@ -119,6 +121,7 @@ defineField({
   _id,
   name,
   "slug": slug.current,
+  shortDescription,
   specialty,
   subtitle,
   bio,
@@ -196,6 +199,7 @@ defineField({
           _id,
           name,
           "slug": slug.current,
+          shortDescription,
           specialty,
           subtitle,
           image{
@@ -215,6 +219,7 @@ defineField({
           _id,
           name,
           "slug": slug.current,
+          shortDescription,
           specialty,
           subtitle,
           image{
@@ -234,6 +239,7 @@ defineField({
           _id,
           name,
           "slug": slug.current,
+          shortDescription,
           specialty,
           subtitle,
           image{
@@ -267,6 +273,7 @@ type Artist = {
   _id: string
   name: string
   slug: string
+  shortDescription?: string
   specialty?: string
   subtitle?: string
   bio?: string
