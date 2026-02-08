@@ -334,12 +334,6 @@ export function ArtistArtworks({ artist }: ArtistArtworksProps) {
                     style={{ width: '100%', height: '100%' }}
                   />
                   
-                  {/* Status badge */}
-                  {artwork.status === 'sold' && (
-                    <div className="absolute top-2 right-2 px-2 py-1 bg-red-500 text-white text-xs font-bold rounded">
-                      SOLD
-                    </div>
-                  )}
                 </div>
 
                 {/* Artwork Info */}
@@ -350,6 +344,19 @@ export function ArtistArtworks({ artist }: ArtistArtworksProps) {
                     {artwork.year && <p>{artwork.year}</p>}
                     {artwork.medium && <p>{artwork.medium}</p>}
                     {artwork.dimensions && <p>{artwork.dimensions}</p>}
+                  </div>
+
+                  {/* Price and sold status */}
+                  <div className="mt-2 flex items-center gap-2 text-sm">
+                    <span className="inline-block w-2 h-2 rounded-full bg-red-500" />
+                    {artwork.status === 'sold' && (
+                      <span className="text-red-500">sold</span>
+                    )}
+                    {artwork.price != null && (
+                      <span className={artwork.status === 'sold' ? 'text-red-500' : ''}>
+                        €{artwork.price}
+                      </span>
+                    )}
                   </div>
                 </div>
               </div>

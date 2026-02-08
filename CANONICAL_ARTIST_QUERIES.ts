@@ -160,6 +160,7 @@ export const ARTIST_WITH_ARTWORKS_QUERY = `
     dimensions,
     order,
     status,
+    price,
     image{
       asset->{
         _id,
@@ -279,6 +280,7 @@ export type ArtistWithArtworks = ArtistDetail & {
     dimensions?: string
     order?: number
     status?: string
+    price?: number | null
     image: {
       asset: {
         _id: string
