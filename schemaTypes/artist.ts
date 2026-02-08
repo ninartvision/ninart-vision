@@ -62,6 +62,17 @@ export const artist = defineType({
     // ==========================================
     
     defineField({
+      name: 'subtitle',
+      title: 'Subtitle',
+      type: 'string',
+      description: 'Short description displayed under artist avatar (e.g., "Georgian Impressionist")',
+      placeholder: 'e.g., Contemporary Abstract Artist',
+      validation: (Rule) => Rule.max(60).warning('Keep under 60 characters for best display'),
+      
+      // FRONTEND: HIGH - Include in artist cards and avatar displays
+      // This appears as the subtitle under the artist name/avatar
+    }),
+    defineField({
       name: 'image',
       title: 'Artist Photo',
       type: 'image',
@@ -120,13 +131,14 @@ export const artist = defineType({
   preview: {
     select: {
       title: 'name',
+      subtitle: 'subtitle',
       media: 'image',
       featured: 'featured',
     },
-    prepare({title, media, featured}) {
+    prepare({title, subtitle, media, featured}) {
       return {
         title,
-        subtitle: featured ? 'Featured Artist' : 'Artist',
+        subtitle: subtitle || (featured ? 'Featured Artist' : 'Artist'),
         media,
       }
     },
