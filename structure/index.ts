@@ -1,43 +1,73 @@
-import type {StructureResolver} from 'sanity/structure'
-import {CogIcon, HomeIcon, ImageIcon, UsersIcon} from '@sanity/icons'
+import {defineType, defineField, defineArrayMember} from 'sanity'
+import {ImageIcon} from '@sanity/icons'
 
-export const structure: StructureResolver = (S) =>
-  S.list()
-    .title('Content')
-    .items([
-      // Site Settings
-      S.listItem()
-        .title('Site Settings')
-        .icon(CogIcon)
-        .child(S.document().schemaType('siteSettings').documentId('siteSettings')),
+export const artwork = defineType({
+  name: 'artwork',
+  title: 'Artwork',
+  type: 'document',
+  icon: ImageIcon,
 
-      // Homepage
-      S.listItem()
-        .title('Homepage')
-        .icon(HomeIcon)
-        .child(S.document().schemaType('homepage').documentId('homepage')),
+  fields: [
+    defineField({
+      name: 'title',
+      title: 'Title',
+      type: 'string',
+      validation: Rule => Rule.required(),
+    }),
 
-      S.divider(),
+    defineField({
+      name: 'artist',
+      title: 'Artist',
+      type: 'reference',
+      to: [{type: 'artist'}],
+      validation: Rule => Rule.required(),
+    }),
 
-      // Artists with custom view
-      S.listItem()
-        .title('Artists')
-        .icon(UsersIcon)
-        .child(S.documentTypeList('artist').title('Artists')),
+    // ✅ ეს არის მთავარი ველი (დაამახსოვრე)
+    defineField({
+      name: 'displayOrder',
+      title: 'Display Order',
+      type: 'number',
+      description: 'Smaller number = shown first on website',
+      initialValue: 999,
+    }),
 
-      // Artworks
-      S.listItem()
-        .title('Artworks')
-        .icon(ImageIcon)
-        .child(S.documentTypeList('artwork').title('Artworks')),
+    defineField({
+      name: 'image',
+      title: 'Main Image',
+      type: 'image',
+      options: {hotspot: true},
+      fields: [
+        defineField({
+          name: 'alt',
+          title: 'Alt text',
+          type: 'string',
+        }),
+      ],
+    }),
 
-      S.divider(),
+    defineField({
+      name: 'images',
+      title: 'Gallery Images',
+      type: 'array',
+      of: [
+        defineArrayMember({
+          type: 'image',
+          fields: [
+            defineField({
+              name: 'alt',
+              title: 'Alt text',
+              type: 'string',
+            }),
+          ],
+        }),
+      ],
+    }),
 
-      // All other document types (filtered)
-      ...S.documentTypeListItems().filter(
-        (item) =>
-          !['siteSettings', 'homepage', 'artist', 'artwork'].includes(
-            item.getId() as string
-          )
-      ),
-    ])
+    defineField({
+      name: 'price',
+      title: 'Price',
+      type: 'number',
+    }),
+  ],
+})
