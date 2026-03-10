@@ -1,4 +1,4 @@
-import {defineType, defineField, defineArrayMember} from 'sanity'
+import {defineType, defineField} from 'sanity'
 import {DocumentTextIcon} from '@sanity/icons'
 
 export const textSection = defineType({

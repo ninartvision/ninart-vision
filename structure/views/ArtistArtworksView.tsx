@@ -1,6 +1,6 @@
 import {useEffect, useState} from 'react'
 import {Card, Stack, Text, Grid, Box, Flex, Badge, Spinner} from '@sanity/ui'
-import {useClient, useDocumentOperation} from 'sanity'
+import {useClient} from 'sanity'
 import {IntentLink} from 'sanity/router'
 import imageUrlBuilder from '@sanity/image-url'
 
