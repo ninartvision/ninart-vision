@@ -29,10 +29,24 @@ export const FIELD_PRIORITY = {
 
 /**
  * Standard image projection — use for ALL image fields
- * Ensures consistent alt + title + asset metadata
+ * Ensures consistent alt + title + asset metadata + focal-point crop support.
+ *
+ * Flattening dimensions into explicit fields avoids nested access in component
+ * code and aligns with lib/sanityImage.ts which expects:
+ *   image.asset.width, .height, .aspectRatio, .lqip
+ * hotspot + crop are required by @sanity/image-url for focal-point cropping.
  */
 export const IMAGE_PROJECTION = `{
-  asset->{_id, url, metadata{lqip, dimensions}},
+  asset->{
+    _id,
+    url,
+    "width": metadata.dimensions.width,
+    "height": metadata.dimensions.height,
+    "aspectRatio": metadata.dimensions.aspectRatio,
+    "lqip": metadata.lqip
+  },
+  hotspot,
+  crop,
   alt,
   title
 }`;

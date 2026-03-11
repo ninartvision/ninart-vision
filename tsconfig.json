@@ -13,5 +13,11 @@
     "incremental": true
   },
   "include": ["**/*.ts", "**/*.tsx"],
-  "exclude": ["node_modules"]
+  "exclude": [
+    "node_modules",
+    "CANONICAL_ARTIST_COMPONENTS.tsx",
+    "CANONICAL_ARTIST_QUERIES.ts",
+    "CANONICAL_USAGE_EXAMPLES.tsx",
+    "PERFORMANCE_CONFIG_REFERENCE.js"
+  ]
 }

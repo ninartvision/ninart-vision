@@ -110,7 +110,7 @@ const ARTIST_METADATA = `
  * Usage: Artist list/grid pages
  */
 export const ALL_ARTISTS_QUERY = `
-*[_type == "artist" && !(_id in path("drafts.**"))] | order(name asc){
+*[_type == "artist" && status == "published" && !(_id in path("drafts.**"))] | order(name asc){
   ${ARTIST_CORE_FIELDS},
   ${ARTIST_CARD_TEXT},
   ${ARTIST_AVATAR}
@@ -124,7 +124,7 @@ export const ALL_ARTISTS_QUERY = `
  * Usage: Homepage featured sections
  */
 export const FEATURED_ARTISTS_QUERY = `
-*[_type == "artist" && featured == true && !(_id in path("drafts.**"))] | order(name asc){
+*[_type == "artist" && featured == true && status == "published" && !(_id in path("drafts.**"))] | order(name asc){
   ${ARTIST_CORE_FIELDS},
   ${ARTIST_CARD_TEXT},
   bio,
@@ -140,7 +140,7 @@ export const FEATURED_ARTISTS_QUERY = `
  * Params: { slug: string }
  */
 export const ARTIST_DETAIL_QUERY = `
-*[_type == "artist" && slug.current == $slug && !(_id in path("drafts.**"))][0]{
+*[_type == "artist" && slug.current == $slug && status == "published" && !(_id in path("drafts.**"))][0]{
   ${ARTIST_CORE_FIELDS},
   ${ARTIST_CARD_TEXT},
   ${ARTIST_DETAIL_TEXT},
@@ -159,14 +159,14 @@ export const ARTIST_DETAIL_QUERY = `
  * Params: { slug: string }
  */
 export const ARTIST_WITH_ARTWORKS_QUERY = `
-*[_type == "artist" && slug.current == $slug && !(_id in path("drafts.**"))][0]{
+*[_type == "artist" && slug.current == $slug && status == "published" && !(_id in path("drafts.**"))][0]{
   ${ARTIST_CORE_FIELDS},
   ${ARTIST_CARD_TEXT},
   ${ARTIST_DETAIL_TEXT},
   ${ARTIST_AVATAR},
   ${ARTIST_GALLERY},
   ${ARTIST_METADATA},
-  "artworks": *[_type == "artwork" && artist._ref == ^._id && !(_id in path("drafts.**"))] | order(coalesce(order, 999) asc, year desc, _createdAt desc){
+  "artworks": *[_type == "artwork" && artist._ref == ^._id && status in ["published","sold"] && !(_id in path("drafts.**"))] | order(coalesce(order, 999) asc, year desc, _createdAt desc){
     _id,
     title,
     year,
@@ -217,7 +217,7 @@ _type == "artistSection" => {
   },
   
   artistSource == "featured" => {
-    "artists": *[_type == "artist" && featured == true && !(_id in path("drafts.**"))]{
+    "artists": *[_type == "artist" && featured == true && status == "published" && !(_id in path("drafts.**"))]{
       ${ARTIST_CORE_FIELDS},
       ${ARTIST_CARD_TEXT},
       bio,
@@ -226,7 +226,7 @@ _type == "artistSection" => {
   },
   
   artistSource == "all" => {
-    "artists": *[_type == "artist" && !(_id in path("drafts.**"))]{
+    "artists": *[_type == "artist" && status == "published" && !(_id in path("drafts.**"))]{
       ${ARTIST_CORE_FIELDS},
       ${ARTIST_CARD_TEXT},
       ${ARTIST_AVATAR}
