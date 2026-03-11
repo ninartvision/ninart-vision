@@ -2,9 +2,30 @@
  * ========================================
  * CANONICAL GROQ QUERIES
  * Single source of truth for ALL frontend data fetching
- * Last updated: 2026-02-08
+ * Last updated: 2026-03-11
+ *
+ * PERFORMANCE NOTES (image projections)
+ * ----------------------------------------
+ * Every image field now fetches:
+ *   asset._id  – used by @sanity/image-url to construct CDN URLs
+ *   asset.url  – fallback / OG tags
+ *   asset.metadata.lqip       – blur-up placeholder (~200 B base64)
+ *   asset.metadata.dimensions – width / height for CLS prevention
+ *   hotspot + crop            – focal-point cropping via URL builder
+ *
+ * In the frontend use lib/sanityImage.ts to turn these objects into
+ * optimised URLs (?auto=format gives WebP/AVIF automatically).
  * ========================================
  */
+
+// ── Reusable image projection fragment ──────────────────────
+// Inline this directly in all queries; GROQ does not support reusable
+// fragments, but keeping the shape consistent is what matters.
+//
+//   image{
+//     asset->{_id, url, metadata{lqip, dimensions}},
+//     hotspot, crop, alt, title
+//   }
 
 // ============================================
 // ARTIST QUERIES
@@ -23,6 +44,8 @@ export const ALL_ARTISTS_QUERY = `
   featured,
   image{
     asset->{_id, url, metadata{lqip, dimensions}},
+    hotspot,
+    crop,
     alt,
     title
   },
@@ -43,6 +66,8 @@ export const FEATURED_ARTISTS_QUERY = `
   style,
   image{
     asset->{_id, url, metadata{lqip, dimensions}},
+    hotspot,
+    crop,
     alt,
     title
   }
@@ -57,6 +82,8 @@ export const ARTIST_WITH_ARTWORKS_QUERY = `
   bio,
   image{
     asset->{_id, url, metadata{lqip, dimensions}},
+    hotspot,
+    crop,
     alt,
     title
   },
@@ -81,11 +108,15 @@ export const ARTIST_WITH_ARTWORKS_QUERY = `
     price,
     image{
       asset->{_id, url, metadata{lqip, dimensions}},
+      hotspot,
+      crop,
       alt,
       title
     },
     images[]{
       asset->{_id, url, metadata{lqip, dimensions}},
+      hotspot,
+      crop,
       alt,
       title,
       _key
@@ -114,11 +145,15 @@ export const GALLERY_FEATURED_QUERY = `
   featured,
   image{
     asset->{_id, url, metadata{lqip, dimensions}},
+    hotspot,
+    crop,
     alt,
     title
   },
   images[]{
     asset->{_id, url, metadata{lqip, dimensions}},
+    hotspot,
+    crop,
     alt,
     title,
     _key
@@ -143,11 +178,15 @@ export const GALLERY_BY_ARTIST_QUERY = `
   featured,
   image{
     asset->{_id, url, metadata{lqip, dimensions}},
+    hotspot,
+    crop,
     alt,
     title
   },
   images[]{
     asset->{_id, url, metadata{lqip, dimensions}},
+    hotspot,
+    crop,
     alt,
     title,
     _key
@@ -172,11 +211,15 @@ export const ARTWORK_DETAIL_QUERY = `
   order,
   image{
     asset->{_id, url, metadata{lqip, dimensions}},
+    hotspot,
+    crop,
     alt,
     title
   },
   images[]{
     asset->{_id, url, metadata{lqip, dimensions}},
+    hotspot,
+    crop,
     alt,
     title,
     _key
@@ -218,6 +261,8 @@ export const HOMEPAGE_QUERY = `
           year,
           image{
             asset->{_id, url, metadata{lqip, dimensions}},
+            hotspot,
+            crop,
             alt,
             title
           },

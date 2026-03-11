@@ -1,17 +1,30 @@
 /**
  * CANONICAL ARTIST COMPONENTS
  * Strict conditional rendering with Sanity as single source of truth
- * Last updated: 2026-02-08
- * 
+ * Last updated: 2026-03-11
+ *
  * CRITICAL RULES:
  * 1. NO fallback images - only render if Sanity URL exists
  * 2. NO placeholder content - show null/empty if data missing
  * 3. NO hardcoded data - everything from Sanity
  * 4. Strict type checking on all fields
+ *
+ * PERFORMANCE
+ * -----------
+ * All images are served through the Sanity CDN with:
+ *  - ?auto=format  → WebP / AVIF per browser capability
+ *  - Focal-point cropping via hotspot data
+ *  - Correct width + height to prevent CLS
+ *  - LQIP blur-up placeholder
+ *  - Responsive srcSet + sizes for every breakpoint
+ *
+ * Requires next.config.js:
+ *   images: { remotePatterns: [{ protocol: 'https', hostname: 'cdn.sanity.io' }] }
  */
 
 import Image from 'next/image'
 import Link from 'next/link'
+import { imagePresets } from './lib/sanityImage'
 import type { ArtistCard, ArtistDetail, ArtistWithArtworks } from './CANONICAL_ARTIST_QUERIES'
 
 // ============================================
@@ -27,11 +40,17 @@ type ArtistCardProps = {
 /**
  * Artist Card Component
  * Used in: List pages, grid views, carousels
- * 
+ *
  * STRICT RULES:
  * - Only renders image if valid URL exists
  * - No placeholder or fallback images
  * - All text fields conditional
+ *
+ * PERFORMANCE:
+ * - Uses imagePresets.artistCard() for properly-sized Sanity CDN URL
+ * - WebP via ?auto=format, srcSet + sizes for responsive delivery
+ * - `priority` on first 4 items (above-fold LCP candidates)
+ * - LQIP blur-up placeholder on all others
  */
 export function ArtistCardComponent({ artist, showBio = false, priority = false }: ArtistCardProps) {
   // STRICT: Check if avatar URL exists and is valid
@@ -44,22 +63,26 @@ export function ArtistCardComponent({ artist, showBio = false, priority = false 
   // STRICT: Get alt text (guaranteed from schema)
   const altText = artist.image?.alt || `Portrait of ${artist.name}`
 
+  // Pre-built optimised image props from Sanity CDN
+  const imgProps = hasAvatar ? imagePresets.artistCard(artist.image) : null
+
   return (
-    <Link 
+    <Link
       href={`/artists/${artist.slug}`}
       className="artist-card group block"
     >
       {/* AVATAR - Only renders if URL exists */}
-      {hasAvatar && (
+      {imgProps && (
         <div className="artist-avatar relative aspect-square overflow-hidden rounded-full bg-gray-100">
           <Image
-            src={artist.image.asset.url}
+            src={imgProps.src}
             alt={altText}
             title={artist.image.title || undefined}
-            width={300}
-            height={300}
-            placeholder={artist.image.asset.lqip ? 'blur' : 'empty'}
-            blurDataURL={artist.image.asset.lqip}
+            width={imgProps.width}
+            height={imgProps.height}
+            sizes={imgProps.sizes}
+            placeholder={imgProps.blurDataURL ? 'blur' : 'empty'}
+            blurDataURL={imgProps.blurDataURL}
             loading={priority ? undefined : 'lazy'}
             priority={priority}
             className="object-cover transition-transform group-hover:scale-105"
@@ -105,10 +128,15 @@ type ArtistDetailHeaderProps = {
 /**
  * Artist Detail Header
  * Used in: Individual artist pages
- * 
+ *
  * STRICT RULES:
  * - No fallbacks for missing data
  * - All fields strictly typed and checked
+ *
+ * PERFORMANCE:
+ * - Uses imagePresets.artistHero() — larger size, full srcSet
+ * - priority=true because this is always the LCP element on artist pages
+ * - fetchPriority="high" hint for the browser's preload scanner
  */
 export function ArtistDetailHeader({ artist }: ArtistDetailHeaderProps) {
   const hasAvatar = !!(
@@ -118,24 +146,26 @@ export function ArtistDetailHeader({ artist }: ArtistDetailHeaderProps) {
   )
 
   const altText = artist.image?.alt || `Portrait of ${artist.name}`
+  const imgProps = hasAvatar ? imagePresets.artistHero(artist.image) : null
 
   return (
     <header className="artist-header">
       <div className="container mx-auto px-4 py-8">
         <div className="grid grid-cols-1 md:grid-cols-3 gap-8 items-start">
-          
+
           {/* AVATAR COLUMN - Only if valid */}
-          {hasAvatar && (
+          {imgProps && (
             <div className="md:col-span-1">
               <div className="aspect-square relative overflow-hidden rounded-lg shadow-lg">
                 <Image
-                  src={artist.image.asset.url}
+                  src={imgProps.src}
                   alt={altText}
                   title={artist.image.title || undefined}
-                  width={600}
-                  height={600}
-                  placeholder={artist.image.asset.lqip ? 'blur' : 'empty'}
-                  blurDataURL={artist.image.asset.lqip}
+                  width={imgProps.width}
+                  height={imgProps.height}
+                  sizes={imgProps.sizes}
+                  placeholder={imgProps.blurDataURL ? 'blur' : 'empty'}
+                  blurDataURL={imgProps.blurDataURL}
                   priority
                   className="object-cover"
                   style={{ width: '100%', height: '100%' }}
@@ -145,7 +175,7 @@ export function ArtistDetailHeader({ artist }: ArtistDetailHeaderProps) {
           )}
 
           {/* INFO COLUMN */}
-          <div className={hasAvatar ? 'md:col-span-2' : 'md:col-span-3'}>
+          <div className={imgProps ? 'md:col-span-2' : 'md:col-span-3'}>
             {/* Name - Required */}
             <h1 className="text-4xl font-bold">{artist.name}</h1>
 
@@ -211,10 +241,15 @@ type ArtistGalleryProps = {
 /**
  * Artist Gallery
  * Displays artist's additional images
- * 
+ *
  * STRICT RULES:
  * - Only renders if gallery exists and has items
  * - Each image validated for URL
+ *
+ * PERFORMANCE:
+ * - Lazy-loaded images below the fold
+ * - Proper srcSet + sizes for responsive grid
+ * - LQIP blur-up placeholder
  */
 export function ArtistGallery({ artist }: ArtistGalleryProps) {
   // STRICT: Check if gallery exists and has items
@@ -226,7 +261,7 @@ export function ArtistGallery({ artist }: ArtistGalleryProps) {
     <section className="artist-gallery py-12">
       <div className="container mx-auto px-4">
         <h2 className="text-2xl font-bold mb-6">Gallery</h2>
-        
+
         <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-4">
           {artist.gallery.map((galleryItem) => {
             // STRICT: Validate each gallery item
@@ -239,20 +274,22 @@ export function ArtistGallery({ artist }: ArtistGalleryProps) {
             if (!hasValidImage) return null
 
             const altText = galleryItem.alt || `${artist.name} gallery image`
+            const imgProps = imagePresets.artworkCard(galleryItem)
 
             return (
-              <div 
-                key={galleryItem._key} 
+              <div
+                key={galleryItem._key}
                 className="aspect-square relative overflow-hidden rounded-lg shadow-md hover:shadow-xl transition-shadow"
               >
                 <Image
-                  src={galleryItem.asset.url}
+                  src={imgProps.src}
                   alt={altText}
                   title={galleryItem.title || undefined}
-                  width={400}
-                  height={400}
-                  placeholder={galleryItem.asset.lqip ? 'blur' : 'empty'}
-                  blurDataURL={galleryItem.asset.lqip}
+                  width={imgProps.width}
+                  height={imgProps.height}
+                  sizes={imgProps.sizes}
+                  placeholder={imgProps.blurDataURL ? 'blur' : 'empty'}
+                  blurDataURL={imgProps.blurDataURL}
                   loading="lazy"
                   className="object-cover"
                   style={{ width: '100%', height: '100%' }}
@@ -277,10 +314,15 @@ type ArtistArtworksProps = {
 /**
  * Artist Artworks Grid
  * Displays artist's artworks
- * 
+ *
  * STRICT RULES:
  * - Only renders if artworks exist
  * - Each artwork validated for image URL
+ *
+ * PERFORMANCE:
+ * - Lazy-loaded thumbnails (artwork grids are always below the fold)
+ * - Proper srcSet + sizes for 2→4 column responsive grid
+ * - LQIP blur-up placeholder
  */
 export function ArtistArtworks({ artist }: ArtistArtworksProps) {
   // STRICT: Check if artworks exist
@@ -301,7 +343,7 @@ export function ArtistArtworks({ artist }: ArtistArtworksProps) {
         <h2 className="text-2xl font-bold mb-6">
           Artworks ({artist.artworks.length})
         </h2>
-        
+
         <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-6">
           {artist.artworks.map((artwork) => {
             // STRICT: Validate artwork image
@@ -314,32 +356,33 @@ export function ArtistArtworks({ artist }: ArtistArtworksProps) {
             if (!hasValidImage) return null
 
             const altText = artwork.image.alt || artwork.title || 'Artwork'
+            const imgProps = imagePresets.artworkCard(artwork.image)
 
             return (
-              <div 
+              <div
                 key={artwork._id}
                 className="artwork-card group cursor-pointer"
               >
                 <div className="aspect-[3/4] relative overflow-hidden rounded-lg shadow-md group-hover:shadow-xl transition-shadow">
                   <Image
-                    src={artwork.image.asset.url}
+                    src={imgProps.src}
                     alt={altText}
                     title={artwork.image.title || undefined}
-                    width={400}
-                    height={533}
-                    placeholder={artwork.image.asset.lqip ? 'blur' : 'empty'}
-                    blurDataURL={artwork.image.asset.lqip}
+                    width={imgProps.width}
+                    height={imgProps.height}
+                    sizes={imgProps.sizes}
+                    placeholder={imgProps.blurDataURL ? 'blur' : 'empty'}
+                    blurDataURL={imgProps.blurDataURL}
                     loading="lazy"
                     className="object-cover"
                     style={{ width: '100%', height: '100%' }}
                   />
-                  
                 </div>
 
                 {/* Artwork Info */}
                 <div className="mt-3">
                   <h3 className="font-semibold text-sm">{artwork.title}</h3>
-                  
+
                   <div className="mt-1 text-xs text-gray-600 space-y-1">
                     {artwork.year && <p>{artwork.year}</p>}
                     {artwork.medium && <p>{artwork.medium}</p>}
@@ -347,15 +390,15 @@ export function ArtistArtworks({ artist }: ArtistArtworksProps) {
                   </div>
 
                   {/* Price and sold status */}
-                      <div className="mt-2 flex items-center text-sm">
-                        <span className="inline-block w-2 h-2 rounded-full bg-red-500" />
-                        {artwork.status === 'sold' && (
-                          <span className="text-red-500 ml-1">sold</span>
-                        )}
-                        {artwork.price != null && (
-                          <span className="ml-2">€{artwork.price}</span>
-                        )}
-                      </div>
+                  <div className="mt-2 flex items-center text-sm">
+                    <span className="inline-block w-2 h-2 rounded-full bg-red-500" />
+                    {artwork.status === 'sold' && (
+                      <span className="text-red-500 ml-1">sold</span>
+                    )}
+                    {artwork.price != null && (
+                      <span className="ml-2">€{artwork.price}</span>
+                    )}
+                  </div>
                 </div>
               </div>
             )

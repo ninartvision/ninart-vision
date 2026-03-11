@@ -1,14 +1,20 @@
 /**
  * CANONICAL ARTIST QUERIES
  * Single source of truth for artist data fetching
- * Last updated: 2026-02-08
- * 
+ * Last updated: 2026-03-11
+ *
  * CRITICAL RULES:
  * 1. Sanity is the ONLY data source
  * 2. All queries exclude drafts
  * 3. Images must have valid asset URLs
  * 4. No placeholders or fallbacks in queries
  * 5. Missing fields return null (not defaults)
+ *
+ * PERFORMANCE NOTES
+ * -----------------
+ * All image projections now include `hotspot` and `crop` so that
+ * lib/sanityImage.ts can apply focal-point cropping via the Sanity CDN.
+ * The CDN also serves WebP/AVIF automatically when ?auto=format is used.
  */
 
 // ============================================
@@ -26,8 +32,9 @@ const ARTIST_CORE_FIELDS = `
 `
 
 /**
- * Avatar image with full metadata
- * CRITICAL: Must check image?.asset?.url in frontend
+ * Avatar image with full metadata + hotspot/crop for focal-point CDN URLs.
+ * CRITICAL: Must check image?.asset?.url in frontend.
+ * Pass the full image object (incl. hotspot/crop) to lib/sanityImage.ts.
  */
 const ARTIST_AVATAR = `
   image{
@@ -36,8 +43,11 @@ const ARTIST_AVATAR = `
       url,
       "width": metadata.dimensions.width,
       "height": metadata.dimensions.height,
+      "aspectRatio": metadata.dimensions.aspectRatio,
       "lqip": metadata.lqip
     },
+    hotspot,
+    crop,
     alt,
     title
   }
@@ -61,7 +71,7 @@ const ARTIST_DETAIL_TEXT = `
 `
 
 /**
- * Gallery images with metadata
+ * Gallery images with full metadata + hotspot/crop for focal-point CDN URLs.
  */
 const ARTIST_GALLERY = `
   gallery[]{
@@ -69,8 +79,12 @@ const ARTIST_GALLERY = `
       _id,
       url,
       "lqip": metadata.lqip,
-      "dimensions": metadata.dimensions
+      "width": metadata.dimensions.width,
+      "height": metadata.dimensions.height,
+      "aspectRatio": metadata.dimensions.aspectRatio
     },
+    hotspot,
+    crop,
     alt,
     title,
     _key
@@ -165,8 +179,13 @@ export const ARTIST_WITH_ARTWORKS_QUERY = `
       asset->{
         _id,
         url,
+        "width": metadata.dimensions.width,
+        "height": metadata.dimensions.height,
+        "aspectRatio": metadata.dimensions.aspectRatio,
         "lqip": metadata.lqip
       },
+      hotspot,
+      crop,
       alt,
       title
     }
@@ -220,6 +239,11 @@ _type == "artistSection" => {
 // TYPESCRIPT TYPES
 // ============================================
 
+/** Hotspot focal point (values 0–1, origin top-left) */
+export type SanityHotspot = {x: number; y: number; width: number; height: number}
+/** Crop margins (values 0–1) */
+export type SanityCrop = {top: number; bottom: number; left: number; right: number}
+
 /**
  * Artist type for list views
  */
@@ -236,8 +260,11 @@ export type ArtistCard = {
       url: string
       width?: number
       height?: number
+      aspectRatio?: number
       lqip?: string
     }
+    hotspot?: SanityHotspot | null
+    crop?: SanityCrop | null
     alt: string
     title?: string | null
   }
@@ -255,12 +282,13 @@ export type ArtistDetail = ArtistCard & {
     asset: {
       _id: string
       url: string
+      width?: number
+      height?: number
+      aspectRatio?: number
       lqip?: string
-      dimensions?: {
-        width: number
-        height: number
-      }
     }
+    hotspot?: SanityHotspot | null
+    crop?: SanityCrop | null
     alt: string
     title?: string | null
     _key: string
@@ -285,8 +313,13 @@ export type ArtistWithArtworks = ArtistDetail & {
       asset: {
         _id: string
         url: string
+        width?: number
+        height?: number
+        aspectRatio?: number
         lqip?: string
       }
+      hotspot?: SanityHotspot | null
+      crop?: SanityCrop | null
       alt?: string
       title?: string
     }

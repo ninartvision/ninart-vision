@@ -1,32 +1,41 @@
 /**
  * CANONICAL USAGE EXAMPLES
  * How to use artist queries and components in Next.js
- * Last updated: 2026-02-08
- * 
+ * Last updated: 2026-03-11
+ *
  * These examples demonstrate:
  * - Correct query usage
  * - Strict data validation
  * - Consistent rendering patterns
  * - Error handling
+ *
+ * PERFORMANCE CHECKLIST
+ * ─────────────────────
+ * ✓ All client.fetch() calls include `next: { revalidate }` for ISR caching
+ * ✓ Hero / above-fold images use priority={true} (sets fetchpriority="high")
+ * ✓ Below-fold images use loading="lazy" (handled by components)
+ * ✓ OG images are pre-optimised via imagePresets.ogImage() (1200×630 WebP)
+ * ✓ Static params generated at build time (no runtime SSR on artist pages)
  */
 
 import { client } from '@/sanity/lib/client'
-import { 
-  ALL_ARTISTS_QUERY, 
+import {
+  ALL_ARTISTS_QUERY,
   FEATURED_ARTISTS_QUERY,
   ARTIST_DETAIL_QUERY,
   ARTIST_WITH_ARTWORKS_QUERY,
   type ArtistCard,
   type ArtistDetail,
-  type ArtistWithArtworks
+  type ArtistWithArtworks,
 } from './CANONICAL_ARTIST_QUERIES'
 import {
   ArtistList,
   ArtistDetailHeader,
   ArtistGallery,
   ArtistArtworks,
-  filterValidArtists
+  filterValidArtists,
 } from './CANONICAL_ARTIST_COMPONENTS'
+import { imagePresets } from './lib/sanityImage'
 
 // ============================================
 // EXAMPLE 1: Artists List Page
@@ -37,8 +46,10 @@ import {
  * Displays all artists in a grid
  */
 export async function ArtistsListPage() {
-  // Fetch all artists
-  const artists = await client.fetch<ArtistCard[]>(ALL_ARTISTS_QUERY)
+  // Fetch all artists – revalidate once per hour (ISR)
+  const artists = await client.fetch<ArtistCard[]>(ALL_ARTISTS_QUERY, {}, {
+    next: { revalidate: 3600 },
+  })
   
   // STRICT: Filter only valid artists (have required fields and images)
   const validArtists = filterValidArtists(artists)
@@ -62,8 +73,10 @@ export async function ArtistsListPage() {
  * Shows featured artists section
  */
 export async function Homepage() {
-  // Fetch featured artists
-  const featuredArtists = await client.fetch<ArtistCard[]>(FEATURED_ARTISTS_QUERY)
+  // Fetch featured artists – revalidate once per hour (ISR)
+  const featuredArtists = await client.fetch<ArtistCard[]>(FEATURED_ARTISTS_QUERY, {}, {
+    next: { revalidate: 3600 },
+  })
   
   // STRICT: Validate before rendering
   const validArtists = filterValidArtists(featuredArtists)
@@ -105,10 +118,11 @@ type Props = {
 }
 
 export async function ArtistDetailPage({ params }: Props) {
-  // Fetch artist with artworks
+  // Fetch artist with artworks – revalidate every 10 minutes (ISR)
   const artist = await client.fetch<ArtistWithArtworks>(
     ARTIST_WITH_ARTWORKS_QUERY,
-    { slug: params.slug }
+    { slug: params.slug },
+    { next: { revalidate: 600 } }
   )
 
   // STRICT: Handle not found
@@ -167,20 +181,24 @@ export async function generateStaticParams() {
 export async function generateMetadata({ params }: Props) {
   const artist = await client.fetch<ArtistDetail>(
     ARTIST_DETAIL_QUERY,
-    { slug: params.slug }
+    { slug: params.slug },
+    { next: { revalidate: 600 } }
   )
 
   if (!artist) {
-    return {
-      title: 'Artist Not Found',
-    }
+    return { title: 'Artist Not Found' }
   }
+
+  // Use pre-optimised OG image: always 1200×630, WebP, cropped to hotspot
+  const ogImage = artist.image ? imagePresets.ogImage(artist.image) : null
 
   return {
     title: `${artist.name}${artist.specialty ? ` - ${artist.specialty}` : ''}`,
     description: artist.shortDescription || artist.bio || `View artworks by ${artist.name}`,
     openGraph: {
-      images: artist.image?.asset?.url ? [artist.image.asset.url] : [],
+      images: ogImage
+        ? [{ url: ogImage.src, width: ogImage.width, height: ogImage.height }]
+        : [],
     },
   }
 }
