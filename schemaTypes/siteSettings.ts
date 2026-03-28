@@ -175,6 +175,13 @@ export const siteSettings = defineType({
         }),
       ],
     }),
+    defineField({
+      name: 'seo',
+      title: 'SEO Defaults',
+      type: 'seoMeta',
+      description:
+        'Default SEO values used when a specific page has no SEO content set. These appear in Google results for the homepage and any page without custom SEO.',
+    }),
   ],
   preview: {
     select: {

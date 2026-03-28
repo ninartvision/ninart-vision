@@ -6,6 +6,11 @@ export const artwork = defineType({
   title: 'Artwork',
   type: 'document',
   icon: ImageIcon,
+  groups: [
+    {name: 'content', title: 'Content', default: true},
+    {name: 'details', title: 'Details'},
+    {name: 'seo', title: 'SEO & Discovery'},
+  ],
 
   fields: [
     // =============================
@@ -173,6 +178,16 @@ export const artwork = defineType({
       title: 'Price',
       type: 'number',
       validation: Rule => Rule.min(0),
+    }),
+
+    // =============================
+    // SEO
+    // =============================
+    defineField({
+      name: 'seo',
+      title: 'SEO',
+      type: 'seoMeta',
+      group: 'seo',
     }),
   ],
 

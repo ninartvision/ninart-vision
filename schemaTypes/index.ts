@@ -17,6 +17,7 @@ import {sliderReference} from './objects/sliderReference'
 import {pageBuilder} from './objects/pageBuilder'
 import {portableTextBlock} from './objects/portableTextBlock'
 import {slide} from './objects/slide'
+import {seoMeta} from './objects/seoMeta'
 
 export const schemaTypes = [
   // Documents
@@ -39,4 +40,5 @@ export const schemaTypes = [
   sliderSection,
   sliderReference,
   slide,
+  seoMeta,
 ]

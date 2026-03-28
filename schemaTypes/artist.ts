@@ -26,6 +26,10 @@ export const artist = defineType({
   title: 'Artist',
   type: 'document',
   icon: UserIcon,
+  groups: [
+    {name: 'content', title: 'Content', default: true},
+    {name: 'seo', title: 'SEO & Discovery'},
+  ],
   fields: [
     // ==========================================
     // REQUIRED FIELDS (CRITICAL PRIORITY)
@@ -239,6 +243,17 @@ export const artist = defineType({
       // FRONTEND: MEDIUM - Used primarily for filtering
       // Query filter: *[_type == "artist" && featured == true]
       // Include field to show featured badges in UI
+    }),
+
+    // ==========================================
+    // SEO FIELDS
+    // ==========================================
+
+    defineField({
+      name: 'seo',
+      title: 'SEO',
+      type: 'seoMeta',
+      group: 'seo',
     }),
   ],
   preview: {

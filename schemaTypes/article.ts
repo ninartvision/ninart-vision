@@ -27,6 +27,10 @@ export const article = defineType({
   title: 'Article',
   type: 'document',
   icon: DocumentTextIcon,
+  groups: [
+    {name: 'content', title: 'Content', default: true},
+    {name: 'seo', title: 'SEO & Discovery'},
+  ],
   fields: [
     defineField({
       name: 'title',
@@ -157,25 +161,8 @@ export const article = defineType({
     defineField({
       name: 'seo',
       title: 'SEO',
-      type: 'object',
-      description: 'Search engine optimization settings',
-      fields: [
-        defineField({
-          name: 'metaTitle',
-          title: 'Meta Title',
-          type: 'string',
-          description: 'Page title for search engines (leave empty to use article title)',
-          validation: (Rule) => Rule.max(60).warning('Keep under 60 characters for best SEO'),
-        }),
-        defineField({
-          name: 'metaDescription',
-          title: 'Meta Description',
-          type: 'text',
-          description: 'Page description for search engines (leave empty to use short description)',
-          rows: 3,
-          validation: (Rule) => Rule.max(160).warning('Keep under 160 characters for best SEO'),
-        }),
-      ],
+      type: 'seoMeta',
+      group: 'seo',
     }),
   ],
   orderings: [
