@@ -155,14 +155,12 @@ export const artwork = defineType({
       type: 'string',
       options: {
         list: [
-          { title: 'Draft', value: 'draft' },
-          { title: 'Published', value: 'published' },
+          { title: 'For Sale', value: 'sale' },
           { title: 'Sold', value: 'sold' },
-          { title: 'Hidden', value: 'hidden' },
         ],
         layout: 'radio',
       },
-      initialValue: 'draft',
+      initialValue: 'sale',
       validation: Rule => Rule.required(),
     }),
 
@@ -208,13 +206,11 @@ export const artwork = defineType({
         typeof order === 'number' ? `#${order}` : '#—'
 
       const statusLabel =
-        status === 'draft'
-          ? 'Draft'
-          : status === 'hidden'
-          ? 'Hidden'
-          : status === 'sold'
+        status === 'sold'
           ? 'Sold'
-          : 'Published'
+          : status === 'sale'
+          ? 'For Sale'
+          : '—'
 
       return {
         title: `${orderLabel} ${title}`,
